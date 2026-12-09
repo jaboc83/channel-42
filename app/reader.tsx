@@ -153,7 +153,6 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   const [view, setView] = useState<View>("local");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const currentSection = views.find(item => item.id === view)?.label ?? "Local";
   const [brief, setBrief] = useState<Brief>(initialBrief);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -241,8 +240,22 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   const headlineView = view === "local" || view === "state" ? descriptions[view] : undefined;
   return <>
     <a href="#content" className="skip-link">Skip to content</a>
-    <header>
+    <header
+      onKeyDown={event => {
+        if (event.key === "Escape" && menuOpen) {
+          event.preventDefault();
+          closeMenu();
+        }
+      }}
+      onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+      }}>
       <div className="wrap masthead">
+        <button ref={menuButton} type="button" className="navigation-toggle" aria-expanded={menuOpen}
+          aria-controls="channel-sections" aria-label={menuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setMenuOpen(open => !open)}>
+          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+        </button>
         <div className="identity">
           <p className="eyebrow">Your local signal</p>
           <h1 className="masthead-title"><span>Channel</span>{" "}
@@ -251,24 +264,8 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         </div>
         <div className="masthead-actions">{view !== "social" && view !== "representatives" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh feeds"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
       </div>
-      <nav className="wrap navigation" aria-label="Sections" data-expanded={menuOpen}
-        onKeyDown={event => {
-          if (event.key === "Escape" && menuOpen) {
-            event.preventDefault();
-            closeMenu();
-          }
-        }}
-        onBlur={event => {
-          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
-        }}>
-        <button ref={menuButton} type="button" className="navigation-toggle" aria-expanded={menuOpen}
-          aria-controls="channel-sections" aria-label={`Menu, current section: ${currentSection}`}
-          onClick={() => setMenuOpen(open => !open)}>
-          {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
-          <span>Menu</span>
-          <span className="navigation-current" aria-hidden="true">{currentSection}</span>
-        </button>
-        <div className="navigation-items" id="channel-sections">
+      <nav className="wrap navigation" id="channel-sections" aria-label="Sections" data-expanded={menuOpen}>
+        <div className="navigation-items">
           {views.map(item => <button key={item.id} type="button" aria-current={view === item.id ? "page" : undefined} onClick={() => choose(item.id)}>
             {item.id === "events" && <CalendarDays size={15} aria-hidden="true" />}{item.label}
           </button>)}

@@ -93,29 +93,25 @@ footer{padding:1.6rem 0;color:var(--muted);font-size:.86rem}.skip-link{position:
 .event-range-error{color:var(--accent);font-size:.9rem}
 
 
-/* The section buttons stay inline on desktop; the same buttons open on demand on phones. */
-.navigation .navigation-toggle{display:none}
-@media(max-width:640px){
-  .navigation .navigation-toggle{display:flex;min-height:44px;width:100%;padding:.45rem .65rem;gap:.5rem;border:1px solid var(--brand-rule);background:var(--brand-hover);text-align:left}
-  .navigation .navigation-toggle svg{flex:none}
-  .navigation-current{margin-inline-start:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:end;font-weight:700}
-  .navigation .navigation-items{display:none}
-  .navigation[data-expanded="true"] .navigation-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem;margin-top:.35rem}
-  .navigation-items button{min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:start}
-  .navigation button:focus-visible{outline:2px solid var(--brand-ink);outline-offset:-2px}
-}
-@media(max-width:320px){.navigation[data-expanded="true"] .navigation-items{grid-template-columns:1fr}}
-
+/* On phones only, the section menu opens from the left side of the masthead. */
+.masthead .navigation-toggle{display:none}
 @media(max-width:640px){
   .masthead{display:grid;grid-template-columns:2.75rem minmax(0,1fr) 2.75rem;gap:0;padding:1rem 0 .75rem}
   .masthead .identity{grid-column:2;grid-row:1;text-align:center}
   .identity .eyebrow,.masthead .masthead-title{justify-content:center}
   .masthead h1{font-size:clamp(2.15rem,10.8vw,3.5rem)}
+  .masthead .navigation-toggle{display:grid;place-items:center;grid-column:1;grid-row:1;justify-self:start;width:44px;height:44px;padding:0;border:1px solid var(--brand-rule);border-radius:8px;color:var(--brand-ink);background:transparent}
+  .masthead .navigation-toggle:hover,.masthead .navigation-toggle[aria-expanded="true"]{background:var(--brand-hover)}
   .masthead-actions{grid-column:3;grid-row:1;justify-self:end;margin-left:0}
   .masthead-actions:empty,.masthead .refresh span{display:none}
   .masthead .refresh{width:44px;min-height:44px;padding:0}
+  .navigation:not([data-expanded="true"]){display:none}
+  .navigation[data-expanded="true"] .navigation-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem}
+  .navigation-items button{min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:start}
+  .masthead .navigation-toggle:focus-visible,.navigation button:focus-visible{outline:2px solid var(--brand-ink);outline-offset:-3px}
 }
+@media(max-width:320px){.navigation[data-expanded="true"] .navigation-items{grid-template-columns:1fr}}
 @media(max-width:300px){
   .masthead .identity{grid-column:1/-1}
-  .masthead-actions{grid-row:2;margin-top:.35rem}
+  .masthead .navigation-toggle,.masthead-actions{grid-row:2;margin-top:.35rem}
 }
