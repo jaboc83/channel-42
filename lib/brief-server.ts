@@ -13,7 +13,7 @@ async function download(url: string) {
   const response = await fetch(url, {
     cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
     signal: AbortSignal.timeout(8000),
-    headers: { Accept: "application/rss+xml, application/atom+xml, text/calendar, text/html, application/xml;q=0.9", "User-Agent": "MoeningNews/1.0 (public local headlines)" },
+    headers: { Accept: "application/rss+xml, application/atom+xml, text/calendar, text/html, application/xml;q=0.9", "User-Agent": "Channel42/1.0 (public local headlines)" },
   });
   if (!response.ok || !response.body || Number(response.headers.get("content-length") || 0) > payloadLimit) throw Error("Feed unavailable");
   const reader = response.body.getReader();
