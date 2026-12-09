@@ -1,4 +1,6 @@
-import { calendarSources, newsSources } from "./sources.ts";
+import { collectFood, parseFoodReports } from "./food.ts";
+import { foodRoster } from "./food-roster.ts";
+import { calendarSources, newsSources, type NewsSource } from "./sources.ts";
 import { centralDay, clockMinutes, combineHeadlines, isLocalCalendarEvent, parseEvents, parseNews, type Brief, type FeedStatus } from "./feed-model.ts";
 
 const refreshAfter = 10 * 60 * 1000;
@@ -45,10 +47,18 @@ async function load<T, S extends Source>(source: S, parse: (body: string, source
   }
   return { data, status: { id: source.id, name: source.name, homepage: source.homepage, state, count: data.length } };
 }
+async function loadNews(source: NewsSource, now: number) {
+  const { data: [bundle], status } = await load(source, (body, current) => [{
+    headlines: parseNews(body, current),
+    food: current.id === "scoop-food" ? parseFoodReports(body, current.name) : [],
+  }], now);
+  const headlines = bundle?.headlines ?? [];
+  return { data: headlines, food: bundle?.food ?? [], status: { ...status, count: headlines.length } };
+}
 async function makeBrief(): Promise<Brief> {
   const now = new Date();
   const [news, calendars] = await Promise.all([
-    Promise.all(newsSources.map((source) => load(source, parseNews, +now))),
+    Promise.all(newsSources.map((source) => loadNews(source, +now))),
     Promise.all(calendarSources.map((source) => load(source, parseEvents, +now))),
   ]);
   const today = centralDay(now);
@@ -61,7 +71,8 @@ async function makeBrief(): Promise<Brief> {
   }).sort((a,b) => a.day.localeCompare(b.day) || clockMinutes(a.time) - clockMinutes(b.time) || a.title.localeCompare(b.title));
   return {
     checkedAt: now.toISOString(), headlines: combineHeadlines(news.flatMap((result) => result.data), now),
-    events, sources: [...news, ...calendars].map((result) => result.status),
+    events, food: collectFood(foodRoster, news.flatMap((result) => result.food), now),
+    sources: [...news, ...calendars].map((result) => result.status),
   };
 }
 export function getBrief() {

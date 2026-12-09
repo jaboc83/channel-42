@@ -1,0 +1,87 @@
+import { centralDay, tag, textOnly } from "./feed-model.ts";
+
+export const foodLookbackDays = 30;
+export const foodFragment = "#food";
+
+export type FoodEntry = {
+  title: string;
+  city: string;
+  kind: "opened" | "closed" | "planned" | "review";
+  day: string;
+  dateBasis: "actual" | "reported" | "planned" | "published";
+  source: string;
+  href: string;
+};
+
+const southMetroCities = [
+  "Apple Valley", "Bloomington", "Burnsville", "Eagan", "Edina", "Farmington",
+  "Hastings", "Inver Grove Heights", "Lakeville", "Mendota Heights", "Northfield",
+  "Prior Lake", "Rosemount", "Savage", "Shakopee", "South St. Paul", "West St. Paul",
+];
+const restaurant = /\b(?:restaurants?|caf[eé]|coffee shops?|bakery|eatery|diner|bistro|food hall|pizzeria|steakhouse|deli|taphouse|burger (?:joint|spot)|taco (?:shop|spot)|places? to eat|spots? to eat)(?![\p{L}\p{N}])/iu;
+const opening = /\b(?:now open|has opened|opened its doors|just opened|is officially open|opened (?:today|yesterday|(?:earlier )?this (?:week|month))|just added \d+ new spots? to eat)\b/i;
+const closing = /\b(?:permanently closed|closed for good|has closed|shut (?:its )?(?:doors|down)|served its last)\b/i;
+const review = /\b(?:restaurant review|(?:we|i) (?:tried|ate at|tasted|dined at)|dining review)\b/i;
+const uncertain = /\b(?:if all goes|plans? to|plan for|set to|aims? to|aiming to|looking to|coming soon|will open|will close|not yet open|has not opened|poised to|could (?:open|close)|due to open|temporarily|temporary closure|closed (?:today|this week|for remodel|for renovations)|reopen(?:s|ed|ing)?)\b/i;
+const roundup = /\b(?:guide|ranked|roundup|readers? (?:choose|vote)|(?:best|favorite|top) (?:new )?restaurants|sponsored|advertorial)\b/i;
+
+function metroCity(categories: string[]) {
+  const cities = southMetroCities.filter(city => categories.some(category => category.toLowerCase() === city.toLowerCase()));
+  return cities.length === 1 ? cities[0] : undefined;
+}
+
+// These RSS entries are published reports, not independently verified doors-open dates.
+export function parseFoodReports(body: string, source: string): FoodEntry[] {
+  if (!/<rss\b/i.test(body)) return [];
+  const items: FoodEntry[] = [];
+  for (const [, raw] of body.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)) {
+    const categories = [...raw.matchAll(/<category\b[^>]*>([\s\S]*?)<\/category>/gi)].map(([, value]) => textOnly(value));
+    const city = metroCity(categories);
+    const title = textOnly(tag(raw, "title"));
+    const summary = textOnly(tag(raw, "description")).slice(0, 450);
+    const date = new Date(textOnly(tag(raw, "pubDate")));
+    if (!city || !categories.some(value => /^food & drink$/i.test(value)) || !title || title.length > 220 ||
+        !Number.isFinite(+date) || roundup.test(title) || uncertain.test(title) ||
+        (!restaurant.test(title) && !restaurant.test(summary))) continue;
+
+    let href: string;
+    try {
+      const url = new URL(textOnly(tag(raw, "link")));
+      if (url.origin !== "https://www.southmetroscoop.com" || url.username || url.password || !url.pathname.startsWith("/blog/")) continue;
+      url.search = "";
+      url.hash = "";
+      href = url.href;
+    } catch { continue; }
+
+    const kind = review.test(title) ? "review"
+      : closing.test(title) && !uncertain.test(summary) ? "closed"
+      : opening.test(title) && !uncertain.test(summary) ? "opened" : undefined;
+    if (!kind) continue;
+    items.push({ title, city, kind, day: centralDay(date), dateBasis: kind === "review" ? "published" : "reported", source, href });
+  }
+  return items;
+}
+
+function dayShift(day: string, offset: number) {
+  const value = new Date(day + "T12:00:00Z");
+  value.setUTCDate(value.getUTCDate() + offset);
+  return value.toISOString().slice(0, 10);
+}
+
+export function collectFood(curated: readonly FoodEntry[], reports: readonly FoodEntry[], now: Date): FoodEntry[] {
+  const today = centralDay(now);
+  const start = dayShift(today, 1 - foodLookbackDays);
+  const future = dayShift(today, foodLookbackDays);
+  const curatedLinks = new Set(curated.map(({ href }) => href));
+  const seen = new Set<string>();
+  return [...curated, ...reports.filter(row => !curatedLinks.has(row.href))]
+    .filter(entry => {
+      const { kind, day, title, city } = entry;
+      const id = `${kind}|${city}|${title}`.toLowerCase();
+      if (seen.has(id)) return false;
+      if (kind === "planned" ? day < today || day > future : day < start || day > today) return false;
+      seen.add(id);
+      return true;
+    })
+    .sort((a, b) => b.day.localeCompare(a.day) || a.title.localeCompare(b.title));
+}
