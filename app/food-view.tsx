@@ -1,4 +1,4 @@
-import { foodLookbackDays, type FoodEntry } from "../lib/food";
+import { foodLookbackDays, restaurantMapHref, type FoodEntry } from "../lib/food";
 
 const displayDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const dateLabels = { actual: "", reported: "Reported ", planned: "Targeting ", published: "Published " };
@@ -10,11 +10,24 @@ function FoodGroup({ title, rows, empty, mark }: { title: string; rows: FoodEntr
         <path d={mark === "opened" ? "M3 8h10M8 3v10" : "M3 8h10"} />
       </svg>
     </span>}{title}</h3>
-    {rows.length ? <ul>{rows.map((item) => <li key={`${item.href}|${item.title}`}>
-      <p className="food-city">{item.city} <span aria-hidden="true">·</span> {item.cuisine || "Cuisine not listed"}</p>
-      <h4><a href={item.href} target="_blank" rel="noreferrer">{item.title}</a></h4>
-      <p>{dateLabels[item.dateBasis]}<time dateTime={item.day}>{displayDay.format(new Date(item.day + "T12:00:00Z"))}</time> <span aria-hidden="true">·</span> {item.source}</p>
-    </li>)}</ul> : <p className="empty">{empty}</p>}
+    {rows.length ? <ul>{rows.map((item) => {
+      const mapHref = restaurantMapHref(item.address);
+      const mapLabel = item.kind === "closed" ? "View former location" : "View location";
+      return <li key={`${item.href}|${item.title}`} className="food-card">
+        <div className="food-card-copy">
+          <p className="food-city">{item.city} <span aria-hidden="true">·</span> {item.cuisine || "Cuisine not listed"}</p>
+          <h4><a href={item.href} target="_blank" rel="noreferrer">{item.title}</a></h4>
+          <p>{dateLabels[item.dateBasis]}<time dateTime={item.day}>{displayDay.format(new Date(item.day + "T12:00:00Z"))}</time> <span aria-hidden="true">·</span> {item.source}</p>
+        </div>
+        {mapHref && <a className="food-map-pin" href={mapHref} target="_blank" rel="noreferrer"
+          aria-label={`${mapLabel} of ${item.title} in Google Maps`} title={item.address}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+        </a>}
+      </li>;
+    })}</ul> : <p className="empty">{empty}</p>}
   </section>;
 }
 

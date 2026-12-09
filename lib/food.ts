@@ -15,12 +15,22 @@ export type FoodEntry = {
   title: string;
   city: string;
   cuisine?: string;
+  // Only a confirmed public business address; news headlines are not map destinations.
+  address?: string;
   kind: "opened" | "closed" | "planned" | "review";
   day: string;
   dateBasis: "actual" | "reported" | "planned" | "published";
   source: string;
   href: string;
 };
+
+export function restaurantMapHref(address?: string): string | undefined {
+  if (!address?.trim()) return undefined;
+  const url = new URL("https://www.google.com/maps/search/");
+  url.searchParams.set("api", "1");
+  url.searchParams.set("query", address.trim());
+  return url.href;
+}
 
 const southMetroCities = [
   "Apple Valley", "Bloomington", "Burnsville", "Eagan", "Edina", "Farmington",
