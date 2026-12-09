@@ -1,0 +1,70 @@
+import { calendarSources, newsSources } from "./sources.ts";
+import { centralDay, clockMinutes, combineHeadlines, parseEvents, parseNews, type Brief, type FeedStatus } from "./feed-model.ts";
+
+const refreshAfter = 10 * 60 * 1000;
+const retireAfter = 24 * 60 * 60 * 1000;
+const payloadLimit = 2 * 1024 * 1024;
+type Source = { id: string; name: string; url: string; homepage: string };
+type Entry<T> = { data: T[]; checked: number };
+const cache = new Map<string, Entry<unknown>>();
+let refreshing: Promise<Brief> | undefined;
+
+async function download(url: string) {
+  const response = await fetch(url, {
+    cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
+    signal: AbortSignal.timeout(8000),
+    headers: { Accept: "application/rss+xml, application/atom+xml, text/calendar, text/html, application/xml;q=0.9", "User-Agent": "MoeningNews/1.0 (public local headlines)" },
+  });
+  if (!response.ok || !response.body || Number(response.headers.get("content-length") || 0) > payloadLimit) throw Error("Feed unavailable");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0, body = "";
+  try {
+    for (;;) {
+      const next = await reader.read();
+      if (next.done) break;
+      bytes += next.value.length;
+      if (bytes > payloadLimit) { await reader.cancel(); throw Error("Feed exceeds size limit"); }
+      body += decoder.decode(next.value, { stream: true });
+    }
+  } finally { reader.releaseLock(); }
+  return body + decoder.decode();
+}
+async function load<T, S extends Source>(source: S, parse: (body: string, source: S) => T[], now: number) {
+  const before = cache.get(source.id) as Entry<T> | undefined;
+  let state: FeedStatus["state"] = "live";
+  let data = before?.data ?? [];
+  if (!before || now - before.checked >= refreshAfter) {
+    try {
+      data = parse(await download(source.url), source);
+      cache.set(source.id, { data, checked: now });
+    } catch {
+      if (before && now - before.checked < retireAfter) state = "cached";
+      else { state = "unavailable"; data = []; }
+    }
+  }
+  return { data, status: { id: source.id, name: source.name, homepage: source.homepage, state, count: data.length } };
+}
+async function makeBrief(): Promise<Brief> {
+  const now = new Date();
+  const [news, calendars] = await Promise.all([
+    Promise.all(newsSources.map((source) => load(source, parseNews, +now))),
+    Promise.all(calendarSources.map((source) => load(source, parseEvents, +now))),
+  ]);
+  const today = centralDay(now);
+  const until = centralDay(new Date(+now + 62 * 86400000));
+  const seen = new Set<string>();
+  const events = calendars.flatMap((result) => result.data).filter((event) => {
+    if (event.day < today || event.day > until || seen.has(event.id)) return false;
+    seen.add(event.id);
+    return true;
+  }).sort((a,b) => a.day.localeCompare(b.day) || clockMinutes(a.time) - clockMinutes(b.time) || a.title.localeCompare(b.title));
+  return {
+    checkedAt: now.toISOString(), headlines: combineHeadlines(news.flatMap((result) => result.data), now),
+    events, sources: [...news, ...calendars].map((result) => result.status),
+  };
+}
+export function getBrief() {
+  if (!refreshing) refreshing = makeBrief().finally(() => { refreshing = undefined; });
+  return refreshing;
+}
