@@ -118,3 +118,19 @@ test("Minneapolis and St. Paul calendar entries are tagged community events, not
   assert.equal(metroEventLabel("St. Paul"), "STP");
   assert.equal(metroEventLabel("Lakeville"), undefined);
 });
+
+
+test("MPR Twin Cities headlines are assigned only to the Minnesota tab and retain their original links", () => {
+  const source = newsSources.find(item => item.id === "mpr-twin-cities")!;
+  assert.equal(source.url, "https://www.mprnews.org/feed/minnesota/twin-cities");
+  const [story] = parseNews(`<rss><channel><item>
+    <title>Metro Transit expands service</title>
+    <link>https://www.mprnews.org/story/2026/12/09/transit-expansion</link>
+    <pubDate>Wed, 09 Dec 2026 20:00:00 GMT</pubDate>
+    <description>Not copied into the directory.</description>
+    </item></channel></rss>`, source);
+  assert.deepEqual(story.topics, ["state"]);
+  assert.equal(story.url, "https://www.mprnews.org/story/2026/12/09/transit-expansion");
+  assert.equal(story.area, "Twin Cities");
+  assert.ok(!("description" in story));
+});

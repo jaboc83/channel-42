@@ -21,6 +21,7 @@ export const newsSources: NewsSource[] = [
   { id: "mendota", name: "City of Mendota Heights", area: "Mendota Heights", url: "https://www.mendotaheightsmn.gov/RSSFeed.aspx?ModID=1", homepage: "https://mendotaheightsmn.gov/CivicAlerts.aspx", topics: ["local"], localCoverage: "nearby" },
   { id: "minnpost-state", name: "MinnPost · State Government", area: "Minnesota", url: "https://www.minnpost.com/state-government/feed/", homepage: "https://www.minnpost.com/state-government/", topics: ["state"] },
   { id: "minnpost-greater", name: "MinnPost · Greater Minnesota", area: "Greater Minnesota", url: "https://www.minnpost.com/greater-minnesota/feed/", homepage: "https://www.minnpost.com/greater-minnesota/", topics: ["state"] },
+  { id: "mpr-twin-cities", name: "MPR News · Twin Cities", area: "Twin Cities", url: "https://www.mprnews.org/feed/minnesota/twin-cities", homepage: "https://www.mprnews.org/minnesota/twin-cities", topics: ["state"] },
   { id: "mn-dnr", name: "Minnesota DNR", area: "Minnesota", url: "https://www.dnr.state.mn.us/news/index.html", homepage: "https://www.dnr.state.mn.us/news/index.html", topics: ["outdoors"], format: "dnr" },
   { id: "racket", name: "Racket", area: "Twin Cities", url: "https://racketmn.com/feed", homepage: "https://racketmn.com/", topics: ["culture"] },
 ];
