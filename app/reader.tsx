@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
 import { centralDay, centralZone, headlineLookbackDays, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
-import { calendarSources, extraLinks, newsSources, patchLinks, type Topic } from "../lib/sources";
+import { calendarSources, extraLinks, metroEventLabel, newsSources, patchLinks, type Topic } from "../lib/sources";
 import SocialFeed from "./social-feed";
 import Representatives, { representativesFragment } from "./representatives";
 
@@ -59,11 +59,17 @@ function EventList({ events }: { events: CalendarEvent[] }) {
   }
   return <div className="agenda">{[...groups].map(([day, entries]) => <section className="event-day" key={day}>
     <h3><time dateTime={day}>{longDate.format(dateFromDay(day))}</time></h3>
-    {entries.map((event) => <article className="event-row" key={event.id}>
+    {entries.map((event) => {
+      const metroLabel = metroEventLabel(event.area);
+      return <article className="event-row" key={event.id}>
       <strong className="event-time">{event.time ?? "See details"}</strong>
-      <div><h4><ExternalLink href={event.url}>{event.title}</ExternalLink></h4>
+      <div><div className="event-heading">
+        <h4><ExternalLink href={event.url}>{event.title}</ExternalLink></h4>
+        {metroLabel && <span className="event-metro-tag" title={event.area} aria-label={event.area}>{metroLabel}</span>}
+      </div>
       <p>{event.venue || event.area} <span aria-hidden="true">·</span> {event.source}</p></div>
-    </article>)}
+    </article>;
+    })}
   </section>)}</div>;
 }
 function Calendar({ events, today }: { events: CalendarEvent[]; today: string }) {
@@ -81,7 +87,7 @@ function Calendar({ events, today }: { events: CalendarEvent[]; today: string })
   const agenda = filtered.filter(event => day ? event.day === day : event.day >= month && event.day < end);
   const jump = (delta: number) => { setMonth(monthAt(month, delta)); setDay(""); };
   return <>
-    <div className="section-title"><div><p className="eyebrow">Make a plan</p><h2>Events calendar</h2><p>Library programs, south-metro community events and Lakeville civic dates when available. Times are Central.</p></div>
+    <div className="section-title"><div><p className="eyebrow">Make a plan</p><h2>Events calendar</h2><p>South metro events, library programs, and Lakeville civic dates. MPLS and STP mark events in Minneapolis and St. Paul. Times are Central.</p></div>
       <label className="select-label">Event type<select value={group} onChange={(e) => { setGroup(e.target.value); setDay(""); }}><option value="all">All events</option><option value="library">Library programs</option><option value="civic">Lakeville civic meetings</option><option value="community">Community events</option></select></label>
     </div>
     <div className="calendar">

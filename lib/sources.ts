@@ -6,6 +6,7 @@ export type NewsSource = {
 export type EventSource = {
   id: string; name: string; area: string; url: string; homepage: string;
   format: "ical" | "civic";
+  kind?: "library" | "community";
 };
 
 export const newsSources: NewsSource[] = [
@@ -24,11 +25,20 @@ export const newsSources: NewsSource[] = [
   { id: "racket", name: "Racket", area: "Twin Cities", url: "https://racketmn.com/feed", homepage: "https://racketmn.com/", topics: ["culture"] },
 ];
 
+export const metroEventLabels = { Minneapolis: "MPLS", "St. Paul": "STP" } as const;
+export type MetroEventLabel = (typeof metroEventLabels)[keyof typeof metroEventLabels];
+
+export function metroEventLabel(area: string): MetroEventLabel | undefined {
+  if (area === "Minneapolis" || area === "St. Paul") return metroEventLabels[area];
+}
+
 export const calendarSources: EventSource[] = [
   { id: "dakota-library", name: "Dakota County Library", area: "Dakota County", url: "https://dakotacountylibrary.libcal.com/ical_subscribe.php?src=p&cid=9306", homepage: "https://dakotacountylibrary.libcal.com/calendar?cid=9306", format: "ical" },
   { id: "apple-valley-calendar", name: "Apple Valley calendar", area: "Apple Valley", url: "https://www.applevalleymn.gov/RSSFeed.aspx?ModID=58", homepage: "https://www.applevalleymn.gov/Calendar.aspx", format: "civic" },
   { id: "burnsville-calendar", name: "Burnsville calendar", area: "Burnsville", url: "https://www.burnsvillemn.gov/RSSFeed.aspx?ModID=58", homepage: "https://burnsvillemn.gov/Calendar.aspx", format: "civic" },
   { id: "rosemount-calendar", name: "Rosemount calendar", area: "Rosemount", url: "https://www.rosemountmn.gov/RSSFeed.aspx?ModID=58", homepage: "https://www.rosemountmn.gov/Calendar.aspx", format: "civic" },
+  { id: "minneapolis-parks", name: "Minneapolis Park & Recreation Board", area: "Minneapolis", url: "https://www.minneapolisparks.org/activities-events/events/?ical=1", homepage: "https://www.minneapolisparks.org/activities-events/events/", format: "ical", kind: "community" },
+  { id: "st-paul-landmark", name: "Landmark Center", area: "St. Paul", url: "https://www.landmarkcenter.org/events/?ical=1", homepage: "https://www.landmarkcenter.org/events/", format: "ical", kind: "community" },
 ];
 
 export const patchLinks = [
@@ -40,6 +50,7 @@ export const patchLinks = [
 ].map(({ name, slug }) => ({ name, url: `https://patch.com/minnesota/${slug}`, calendar: `https://patch.com/minnesota/${slug}/calendar` }));
 
 export const extraLinks = [
+  { name: "Bring Me The News · South Metro", url: "https://bringmethenews.com/tag/south-metro" },
   { name: "Lakeville city news", url: "https://www.lakevillemn.gov/CivicAlerts.aspx" },
   { name: "Lakeville city calendar", url: "https://www.lakevillemn.gov/Calendar.aspx" },
   { name: "Dakota County news", url: "https://dakotacountymn.gov/government/news" },

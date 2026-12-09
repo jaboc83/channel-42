@@ -1,4 +1,4 @@
-import type { EventSource, NewsSource, Topic } from "./sources.ts";
+import { metroEventLabel, type EventSource, type NewsSource, type Topic } from "./sources.ts";
 
 export type Headline = {
   id: string; title: string; url: string; date: string;
@@ -122,6 +122,15 @@ function civicDate(raw: string) {
 function icalText(raw: string) {
   return textOnly(raw.replace(/\\([nN,;\\])/g, (_, c: string) => /n/i.test(c) ? " " : c));
 }
+const civicCalendarTitle = /\b(?:city council|county board|school board|planning commission|park board meeting|public hearing|work session|board meeting|advisory committee|city committee|municipal meeting|commissioners)\b/i;
+const civicParkOpenHouse = /\b(?:off-leash recreation area opportunities|(?:park|city) (?:master|comprehensive) plan|public engagement)\b/i;
+
+function matchesListedCity(area: string, venue: string) {
+  if (area === "Minneapolis") return /(?:^|,\s*)Minneapolis(?=,|\s+MN\b|$)/i.test(venue);
+  if (area === "St. Paul") return /(?:^|,\s*)(?:St\.?|Saint)\s+Paul(?=,|\s+MN\b|$)/i.test(venue);
+  return true;
+}
+
 function civicTime(raw: string) {
   const m = textOnly(raw).match(/^(\d{1,2}):(\d{2})\s*([AP]M)\b/i);
   return m ? `${Number(m[1])}:${m[2]} ${m[3].toUpperCase()}` : undefined;
@@ -157,12 +166,16 @@ export function parseEvents(body: string, source: EventSource): CalendarEvent[] 
     const title = icalText(fields.get("SUMMARY") || "");
     const url = articleUrl(fields.get("URL") || "", source.homepage);
     if (!start || !title || !url) continue;
+    const venue = icalText(fields.get("LOCATION") || "");
+    const kind = source.kind ?? "library";
+    if (metroEventLabel(source.area) && (!matchesListedCity(source.area, venue) ||
+        civicCalendarTitle.test(title) || civicParkOpenHouse.test(title) || /^(?:cancel(?:led|ed)|postponed)\b/i.test(title))) continue;
     const [, year, month, date, hours, minutes, seconds, utc] = start;
     const isoDay = `${year}-${month}-${date}`;
     const instant = utc ? new Date(`${isoDay}T${hours}:${minutes}:${seconds}Z`) : undefined;
     if (instant && !Number.isFinite(+instant)) continue;
     const time = instant ? centralClock.format(instant) : hours ? `${Number(hours) % 12 || 12}:${minutes} ${Number(hours) < 12 ? "AM" : "PM"}` : undefined;
-    events.push({ id: `${url}|${start[0]}`, title, url, day: instant ? centralDay(instant) : isoDay, time, venue: icalText(fields.get("LOCATION") || ""), area: source.area, source: source.name, kind: "library" });
+    events.push({ id: `${url}|${start[0]}`, title, url, day: instant ? centralDay(instant) : isoDay, time, venue, area: source.area, source: source.name, kind });
   }
   return events;
 }
