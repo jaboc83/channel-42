@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import BillBriefs from "./bill-briefs";
 import { houseFloorCalendar, houseFloorWeekLink, voteAgendas, type HouseSchedule } from "../lib/upcoming-votes";
 
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 export const upcomingVotesId = "representatives-votes";
-const previewSize = 8;
 
 function Official({ href, children }: { href: string; children: React.ReactNode }) {
   return <a href={href} target="_blank" rel="noreferrer">{children}</a>;
@@ -41,6 +41,7 @@ export default function UpcomingVotes() {
     <details className="representatives-disclosure" open={opened} onToggle={event => setOpened(event.currentTarget.open)}>
       <summary><h3 id="upcoming-votes-title">Upcoming votes &amp; agendas</h3></summary>
       <p>These are schedules for the bodies your representatives serve on, not a list of how they’ll vote. Floor plans can change, and an agenda item isn’t a guaranteed vote.</p>
+      <BillBriefs schedule={schedule} active={opened} />
       <div className="vote-chambers">
         <section className="vote-chamber vote-house">
           <h4>U.S. House</h4>
@@ -57,12 +58,8 @@ export default function UpcomingVotes() {
           {schedule?.weeks.map(week => <div className="vote-week" key={week.monday}>
             <h5>Week of <time dateTime={week.monday}>{day.format(new Date(week.monday + "T12:00:00Z"))}</time></h5>
             {week.snapshotCheckedOn && <p>Official list checked <time dateTime={week.snapshotCheckedOn}>{day.format(new Date(week.snapshotCheckedOn + "T12:00:00Z"))}</time>. Use the official link for changes.</p>}
-            {week.measures.length ? <ul className="vote-measures">
-              {week.measures.slice(0, previewSize).map(measure => <li key={measure.href}>
-                <Official href={measure.href}>{measure.bill}: {measure.title}</Official>
-              </li>)}
-            </ul> : <p>No numbered measures listed for this week.</p>}
-            {week.measures.length > previewSize && <Official href={houseFloorWeekLink(week.monday)}>See the full weekly list ({week.measures.length} numbered measures)</Official>}
+            {week.measures.length ? <Official href={houseFloorWeekLink(week.monday)}>See the official list ({week.measures.length} numbered measures)</Official>
+              : <p>No numbered measures listed for this week.</p>}
           </div>)}
         </section>
         {voteAgendas.map(agenda => <section key={agenda.title} className="vote-chamber">
