@@ -10,6 +10,7 @@ import {
 import { executiveCheckedAt, executiveDateLabel, executiveGroups, executiveSources } from "../lib/executive-roster";
 import { representativePortraits } from "../lib/representative-portraits";
 import RepresentativeRole from "./representative-role";
+import { formatOfficeDate, officeTerms } from "../lib/office-terms";
 
 function Portrait({ name }: { name: string }) {
   const photo = representativePortraits[name];
@@ -24,6 +25,20 @@ const partyLabels: Record<PoliticalParty, string> = { republican: "Republican", 
 
 function PartyBadge({ party }: { party?: PoliticalParty }) {
   return party ? <span className={`representatives-party representatives-party-${party}`}>{partyLabels[party]}</span> : null;
+}
+
+function TermDates({ name }: { name: string }) {
+  const term = officeTerms[name];
+  if (!term) return <p className="representative-term">Term dates not yet verified.</p>;
+  const start = <time dateTime={term.start}>{formatOfficeDate(term.start)}</time>;
+  return <div className="representative-term">
+    <p>{term.kind === "elected"
+      ? <><strong>Current term:</strong> {start} – <time dateTime={term.end}>{formatOfficeDate(term.end)}</time>.</>
+      : <><strong>{term.inOfficeBy ? "In office by" : "Took office:"}</strong> {start}. No fixed end date.</>}
+    </p>
+    {term.kind === "elected" && term.note && <p>{term.note}</p>}
+    <a href={term.source} target="_blank" rel="noreferrer" aria-label={`Term source for ${name}`}>Term source</a>
+  </div>;
 }
 
 export const representativesFragment = "#representatives";
@@ -64,6 +79,7 @@ export default function Representatives() {
             <Portrait name={contact.name} />
             <div><RepresentativeRole title={contact.role} /><h4>{contact.name}</h4><PartyBadge party={contact.party} /></div>
           </div>
+          <TermDates name={contact.name} />
           {contact.detail && <p className="representatives-detail">{contact.detail}</p>}
           <ul className="representatives-links">
             <li><a href={`tel:+1${contact.phone.replace(/\D/g, "")}`} aria-label={`Call ${contact.name} at ${contact.phone}`}>{contact.phone}</a></li>
@@ -85,6 +101,7 @@ export default function Representatives() {
               <Portrait name={person.name} />
               <div><RepresentativeRole title={person.role} /><h5>{person.name}</h5><PartyBadge party={person.party} /></div>
             </div>
+            <TermDates name={person.name} />
           </li>)}
         </ul>
       </section>)}
