@@ -62,12 +62,12 @@ function EventList({ events }: { events: CalendarEvent[] }) {
   return <div className="agenda">{[...groups].map(([day, entries]) => <section className="event-day" key={day}>
     <h3><time dateTime={day}>{longDate.format(dateFromDay(day))}</time></h3>
     {entries.map((event) => {
-      const metroLabel = metroEventLabel(event.area);
+      const locationLabel = event.area === "Northfield" ? "Northfield" : metroEventLabel(event.area);
       return <article className="event-row" key={event.id}>
       <strong className="event-time">{event.time ?? "See details"}</strong>
       <div><div className="event-heading">
         <h4><ExternalLink href={event.url}>{event.title}</ExternalLink></h4>
-        {metroLabel && <span className="event-tag" data-tag={metroLabel} title={event.area} aria-label={event.area}>{metroLabel}</span>}
+        {locationLabel && <span className="event-tag" data-tag={locationLabel} title={event.area} aria-label={event.area}>{locationLabel}</span>}
         {event.kind === "opening" && <span className="event-tag" data-tag="opening">Planned opening</span>}
         {event.kind === "market" && <span className="event-tag" data-tag="market">Farmers market</span>}
       </div>

@@ -3,7 +3,7 @@ import { majorSportsCalendars } from "./calendar-major-sports.ts";
 import { loonsLynxFrostCalendars } from "./calendar-loons-lynx-frost.ts";
 import { orchestraCalendars } from "./calendar-orchestra.ts";
 import { farmersMarketCalendars } from "./calendar-farmers-markets.ts";
-import { collectFood, parseFoodReports } from "./food.ts";
+import { collectFood, northfieldFoodSource, parseFoodReports } from "./food.ts";
 import { foodRoster } from "./food-roster.ts";
 import { calendarSources, newsSources, type NewsSource } from "./sources.ts";
 import { centralDay, clockMinutes, combineHeadlines, isLocalCalendarEvent, parseEvents, parseNews, type Brief, type FeedStatus } from "./feed-model.ts";
@@ -69,12 +69,17 @@ async function makeBrief(): Promise<Brief> {
   const until = eventWindowEnd(today);
   const window = { now, today, until };
   const featuredSources = [...orchestraCalendars, ...majorSportsCalendars, ...loonsLynxFrostCalendars, ...farmersMarketCalendars];
-  const [news, calendars, featured] = await Promise.all([
+  const [news, calendars, featured, northfieldFood] = await Promise.all([
     Promise.all(newsSources.map((source) => loadNews(source, +now))),
     Promise.all(calendarSources.map(source => load(source, async current => parseEvents(await download(current.url), current), +now))),
     Promise.all(featuredSources.map(source => load(source, current => current.load(window), +now))),
+    load(northfieldFoodSource, async source => {
+      const body = await download(source.url);
+      if (!/<rss\b/i.test(body)) throw Error("Northfield food feed unavailable");
+      return parseFoodReports(body, source.name, "kymn");
+    }, +now),
   ]);
-  const food = collectFood(foodRoster, news.flatMap(result => result.food), now);
+  const food = collectFood(foodRoster, [...news.flatMap(result => result.food), ...northfieldFood.data], now);
   const seen = new Set<string>();
   const calendarEvents = [...calendars, ...featured].flatMap(result => result.data);
   const events = [...calendarEvents.map(identifyMarketEvent), ...restaurantOpeningEvents(food)].filter((event) => {
@@ -85,7 +90,7 @@ async function makeBrief(): Promise<Brief> {
   return {
     checkedAt: now.toISOString(), headlines: combineHeadlines(news.flatMap((result) => result.data), now),
     events, food,
-    sources: [...news, ...calendars, ...featured].map((result) => result.status),
+    sources: [...news, ...calendars, ...featured, northfieldFood].map((result) => result.status),
   };
 }
 export function getBrief() {

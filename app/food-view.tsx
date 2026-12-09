@@ -26,7 +26,7 @@ export default function FoodView({ entries }: { entries: FoodEntry[] }) {
 
   return <section className="food-view" id="food" aria-labelledby="food-title">
     <div className="section-title"><div>
-      <p className="eyebrow">Lakeville & the south metro</p>
+      <p className="eyebrow">Lakeville, the south metro & Northfield</p>
       <h2 id="food-title">Food</h2>
       <p>Restaurant openings, closings and published reviews from the past {foodLookbackDays} days. When the exact opening or closing day isn’t known, we show when it was reported.</p>
     </div></div>
@@ -35,7 +35,7 @@ export default function FoodView({ entries }: { entries: FoodEntry[] }) {
       <FoodGroup mark="closed" title="Recently closed" rows={closed} empty={`No permanent closings found in the sources we follow over the past ${foodLookbackDays} days.`} />
     </div>
     {!!planned.length && <FoodGroup title="Opening soon" rows={planned} empty="" />}
-    <FoodGroup title="Restaurant reviews" rows={reviews} empty="No recent published reviews turned up for the south metro." />
+    <FoodGroup title="Restaurant reviews" rows={reviews} empty="No recent published reviews turned up in the sources we follow." />
     <p className="food-note">This is a shortlist from local reporting, not a complete directory. Planned dates can change.</p>
   </section>;
 }

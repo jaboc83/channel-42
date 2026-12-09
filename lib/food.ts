@@ -4,6 +4,13 @@ export const foodLookbackDays = 60;
 const foodLookaheadDays = 30;
 export const foodFragment = "#food";
 
+export const northfieldFoodSource = {
+  id: "kymn-northfield-food",
+  name: "KYMN Radio",
+  url: "https://kymnradio.net/category/news/feed/",
+  homepage: "https://kymnradio.net/local-news/",
+};
+
 export type FoodEntry = {
   title: string;
   city: string;
@@ -53,23 +60,30 @@ function metroCity(categories: string[]) {
 }
 
 // These RSS entries are published reports, not independently verified doors-open dates.
-export function parseFoodReports(body: string, source: string): FoodEntry[] {
+export function parseFoodReports(body: string, source: string, feed: "scoop" | "kymn" = "scoop"): FoodEntry[] {
   if (!/<rss\b/i.test(body)) return [];
   const items: FoodEntry[] = [];
   for (const [, raw] of body.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)) {
     const categories = [...raw.matchAll(/<category\b[^>]*>([\s\S]*?)<\/category>/gi)].map(([, value]) => textOnly(value));
-    const city = metroCity(categories);
     const title = textOnly(tag(raw, "title"));
     const summary = textOnly(tag(raw, "description")).slice(0, 450);
     const date = new Date(textOnly(tag(raw, "pubDate")));
-    if (!city || !categories.some(value => /^food & drink$/i.test(value)) || !title || title.length > 220 ||
+    // The local radio feed has no dining category. Require explicit location and dining in the headline,
+    // so restaurants mentioned in unrelated council or business coverage do not become food cards.
+    const city = feed === "kymn"
+      ? (/\bNorthfield\b/i.test(title) && restaurant.test(title) ? "Northfield" : undefined)
+      : (categories.some(value => /^food & drink$/i.test(value)) ? metroCity(categories) : undefined);
+    if (!city || !title || title.length > 220 ||
         !Number.isFinite(+date) || roundup.test(title) || uncertain.test(title) ||
         (!restaurant.test(title) && !restaurant.test(summary))) continue;
 
     let href: string;
     try {
       const url = new URL(textOnly(tag(raw, "link")));
-      if (url.origin !== "https://www.southmetroscoop.com" || url.username || url.password || !url.pathname.startsWith("/blog/")) continue;
+      const validLink = feed === "kymn"
+        ? url.origin === "https://kymnradio.net" && /^\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\/$/i.test(url.pathname)
+        : url.origin === "https://www.southmetroscoop.com" && url.pathname.startsWith("/blog/");
+      if (!validLink || url.username || url.password) continue;
       url.search = "";
       url.hash = "";
       href = url.href;

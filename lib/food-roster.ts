@@ -37,7 +37,7 @@ export const foodRoster: readonly FoodEntry[] = [
     source: "Bring Me The News", href: "https://bringmethenews.com/minnesota-lifestyle/taco-johns-in-savage-closes-after-nearly-30-years",
   },
   {
-    title: "B&L Pizza", city: "Northfield", cuisine: "Pizza", kind: "closed", day: "2026-11-16", dateBasis: "reported",
+    title: "B&L Pizza", city: "Northfield", cuisine: "Pizza", kind: "closed", day: "2026-11-15", dateBasis: "actual",
     source: "Bring Me The News", href: "https://bringmethenews.com/minnesota-lifestyle/northfield-staple-bl-pizza-closes-after-25-years",
   },
   {

@@ -72,7 +72,20 @@ export function parseEspnHomeGames(data: unknown, key: keyof typeof espnSources,
   });
 }
 
-export function parseTwinsHomeGames(data: unknown, window: ScheduleWindow): CalendarEvent[] {
+const baseballSources = {
+  twins: {
+    name: "Minnesota Twins", sportId: 1, teamId: "142", venueId: "3312", venue: "Target Field",
+    area: "Minneapolis", league: "MLB", domain: "www.mlb.com", homepage: "https://www.mlb.com/twins/schedule",
+  },
+  saints: {
+    name: "St. Paul Saints", sportId: 11, teamId: "1960", venueId: "5472", venue: "CHS Field",
+    area: "St. Paul", league: "MiLB", domain: "www.milb.com", homepage: "https://www.milb.com/st-paul/schedule",
+  },
+} as const;
+type BaseballTeam = keyof typeof baseballSources;
+
+function parseBaseballHomeGames(data: unknown, key: BaseballTeam, window: ScheduleWindow): CalendarEvent[] {
+  const source = baseballSources[key];
   const payload = record(data);
   if (!Array.isArray(payload.dates)) throw new Error("Invalid MLB schedule");
   return items(payload.dates).flatMap(day => items(day.games).flatMap(game => {
@@ -81,15 +94,24 @@ export function parseTwinsHomeGames(data: unknown, window: ScheduleWindow): Cale
     const venue = record(game.venue);
     const status = record(game.status);
     const opponent = teamLabel(record(record(teams.away).team));
-    if (!id || idOf(record(record(teams.home).team).id) !== "142" || idOf(venue.id) !== "3312" ||
-        !opponent || !validStatus(status.detailedState)) return [];
+    if (!id || idOf(record(record(teams.home).team).id) !== source.teamId || idOf(venue.id) !== source.venueId ||
+        game.neutralSite === true || game.reverseHomeAwayStatus === true || game.publicFacing === false ||
+        !opponent || /^(?:TBD|TBA)$/i.test(opponent) || !validStatus(status.detailedState)) return [];
     const date = eventDate(game.gameDate, game.officialDate ?? day.date, status.startTimeTBD === true);
     if (!date || !within(window, date.day)) return [];
     return [{
-      id: `twins-${id}`, title: `Minnesota Twins vs. ${opponent}`, url: `https://www.mlb.com/gameday/${id}`,
-      ...date, source: "MLB", area: "Minneapolis", venue: "Target Field", kind: "sports",
+      id: `${key}-${id}`, title: `${source.name} vs. ${opponent}`, url: `https://${source.domain}/gameday/${id}`,
+      ...date, source: source.league, area: source.area, venue: source.venue, kind: "sports",
     }];
   }));
+}
+
+export function parseTwinsHomeGames(data: unknown, window: ScheduleWindow) {
+  return parseBaseballHomeGames(data, "twins", window);
+}
+
+export function parseSaintsHomeGames(data: unknown, window: ScheduleWindow) {
+  return parseBaseballHomeGames(data, "saints", window);
 }
 
 export function parseWildHomeGames(data: unknown, window: ScheduleWindow): CalendarEvent[] {
@@ -136,15 +158,21 @@ function espnCalendar(key: keyof typeof espnSources): FeaturedCalendarSource {
   };
 }
 
+function baseballCalendar(key: BaseballTeam): FeaturedCalendarSource {
+  const source = baseballSources[key];
+  return {
+    id: `calendar-${key}`, name: source.name, homepage: source.homepage,
+    async load(window) {
+      const url = `https://statsapi.mlb.com/api/v1/schedule?sportId=${source.sportId}&teamId=${source.teamId}&startDate=${window.today}&endDate=${window.until}`;
+      return parseBaseballHomeGames(await readCalendarJson(url), key, window);
+    },
+  };
+}
+
 export const majorSportsCalendars: FeaturedCalendarSource[] = [
   espnCalendar("timberwolves"),
-  {
-    id: "calendar-twins", name: "Minnesota Twins", homepage: "https://www.mlb.com/twins/schedule",
-    async load(window) {
-      const url = `https://statsapi.mlb.com/api/v1/schedule?sportId=1&teamId=142&startDate=${window.today}&endDate=${window.until}`;
-      return parseTwinsHomeGames(await readCalendarJson(url), window);
-    },
-  },
+  baseballCalendar("twins"),
+  baseballCalendar("saints"),
   espnCalendar("vikings"),
   {
     id: "calendar-wild", name: "Minnesota Wild", homepage: "https://www.nhl.com/wild/schedule",
