@@ -56,6 +56,7 @@ export default function UpcomingVotes() {
             : "The House hasn’t published a bill list for these weeks."}</p>}
           {schedule?.weeks.map(week => <div className="vote-week" key={week.monday}>
             <h5>Week of <time dateTime={week.monday}>{day.format(new Date(week.monday + "T12:00:00Z"))}</time></h5>
+            {week.snapshotCheckedOn && <p>Official list checked <time dateTime={week.snapshotCheckedOn}>{day.format(new Date(week.snapshotCheckedOn + "T12:00:00Z"))}</time>. Use the official link for changes.</p>}
             {week.measures.length ? <ul className="vote-measures">
               {week.measures.slice(0, previewSize).map(measure => <li key={measure.href}>
                 <Official href={measure.href}>{measure.bill}: {measure.title}</Official>

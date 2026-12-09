@@ -5,7 +5,7 @@ const easternDay = new Intl.DateTimeFormat("en-US", {
 });
 
 export type HouseMeasure = { bill: string; title: string; href: string };
-export type HouseWeek = { monday: string; measures: HouseMeasure[] };
+export type HouseWeek = { monday: string; measures: HouseMeasure[]; snapshotCheckedOn?: string };
 export type HouseSchedule = { weeks: HouseWeek[]; partial: boolean };
 
 export function houseFloorWeeks(now: Date) {
@@ -15,6 +15,12 @@ export function houseFloorWeeks(now: Date) {
   const thisWeek = date.toISOString().slice(0, 10);
   date.setUTCDate(date.getUTCDate() + 7);
   return [thisWeek, date.toISOString().slice(0, 10)];
+}
+
+// A snapshot is only usable for an exact requested week, never recycled into a later schedule.
+export function savedHouseWeek(snapshot: { checkedOn: string; weeks: HouseWeek[] }, monday: string): HouseWeek | undefined {
+  const week = snapshot.weeks.find(item => item.monday === monday);
+  return week ? { ...week, snapshotCheckedOn: snapshot.checkedOn } : undefined;
 }
 
 export const houseFloorCalendar = "https://docs.house.gov/floor/";
