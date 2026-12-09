@@ -1,7 +1,7 @@
 export type Topic = "local" | "state" | "civic" | "outdoors" | "culture";
 export type NewsSource = {
   id: string; name: string; area: string; url: string; homepage: string;
-  topics: Topic[]; format?: "dnr";
+  topics: Topic[]; format?: "dnr"; localCoverage?: "lakeville" | "nearby";
 };
 export type EventSource = {
   id: string; name: string; area: string; url: string; homepage: string;
@@ -9,12 +9,15 @@ export type EventSource = {
 };
 
 export const newsSources: NewsSource[] = [
-  { id: "scoop", name: "South Metro Scoop", area: "Dakota & Scott counties", url: "https://www.southmetroscoop.com/blog/rss.xml", homepage: "https://www.southmetroscoop.com/blog", topics: ["local"] },
-  { id: "kdwa", name: "KDWA", area: "Hastings area", url: "https://kdwa.com/feed/", homepage: "https://kdwa.com/", topics: ["local"] },
-  { id: "apple-valley", name: "City of Apple Valley", area: "Apple Valley", url: "https://www.applevalleymn.gov/RSSFeed.aspx?ModID=1", homepage: "https://www.applevalleymn.gov/CivicAlerts.aspx", topics: ["local", "civic"] },
-  { id: "burnsville", name: "City of Burnsville", area: "Burnsville", url: "https://www.burnsvillemn.gov/RSSFeed.aspx?ModID=1", homepage: "https://burnsvillemn.gov/CivicAlerts.aspx", topics: ["local", "civic"] },
-  { id: "rosemount", name: "City of Rosemount", area: "Rosemount", url: "https://www.rosemountmn.gov/RSSFeed.aspx?ModID=1", homepage: "https://www.rosemountmn.gov/CivicAlerts.aspx", topics: ["local", "civic"] },
-  { id: "mendota", name: "City of Mendota Heights", area: "Mendota Heights", url: "https://www.mendotaheightsmn.gov/RSSFeed.aspx?ModID=1", homepage: "https://mendotaheightsmn.gov/CivicAlerts.aspx", topics: ["local", "civic"] },
+  { id: "scoop", name: "South Metro Scoop", area: "Dakota & Scott counties", url: "https://www.southmetroscoop.com/blog/rss.xml", homepage: "https://www.southmetroscoop.com/blog", topics: ["local"], localCoverage: "nearby" },
+  { id: "scoop-lakeville", name: "South Metro Scoop", area: "Lakeville", url: "https://www.southmetroscoop.com/blog/rss.xml?city=lakeville", homepage: "https://www.southmetroscoop.com/blog?city=lakeville", topics: ["local"], localCoverage: "lakeville" },
+  { id: "scoop-burnsville", name: "South Metro Scoop", area: "Burnsville", url: "https://www.southmetroscoop.com/blog/rss.xml?city=burnsville", homepage: "https://www.southmetroscoop.com/blog?city=burnsville", topics: ["local"], localCoverage: "nearby" },
+  { id: "scoop-food", name: "South Metro Scoop", area: "South metro", url: "https://www.southmetroscoop.com/blog/rss.xml?topic=food-drink", homepage: "https://www.southmetroscoop.com/blog/topic/food-drink", topics: ["local"], localCoverage: "nearby" },
+  { id: "kdwa", name: "KDWA", area: "Hastings area", url: "https://kdwa.com/feed/", homepage: "https://kdwa.com/", topics: ["local"], localCoverage: "nearby" },
+  { id: "apple-valley", name: "City of Apple Valley", area: "Apple Valley", url: "https://www.applevalleymn.gov/RSSFeed.aspx?ModID=1", homepage: "https://www.applevalleymn.gov/CivicAlerts.aspx", topics: ["local"], localCoverage: "nearby" },
+  { id: "burnsville", name: "City of Burnsville", area: "Burnsville", url: "https://www.burnsvillemn.gov/RSSFeed.aspx?ModID=1", homepage: "https://burnsvillemn.gov/CivicAlerts.aspx", topics: ["local"], localCoverage: "nearby" },
+  { id: "rosemount", name: "City of Rosemount", area: "Rosemount", url: "https://www.rosemountmn.gov/RSSFeed.aspx?ModID=1", homepage: "https://www.rosemountmn.gov/CivicAlerts.aspx", topics: ["local"], localCoverage: "nearby" },
+  { id: "mendota", name: "City of Mendota Heights", area: "Mendota Heights", url: "https://www.mendotaheightsmn.gov/RSSFeed.aspx?ModID=1", homepage: "https://mendotaheightsmn.gov/CivicAlerts.aspx", topics: ["local"], localCoverage: "nearby" },
   { id: "minnpost-state", name: "MinnPost · State Government", area: "Minnesota", url: "https://www.minnpost.com/state-government/feed/", homepage: "https://www.minnpost.com/state-government/", topics: ["state"] },
   { id: "minnpost-greater", name: "MinnPost · Greater Minnesota", area: "Greater Minnesota", url: "https://www.minnpost.com/greater-minnesota/feed/", homepage: "https://www.minnpost.com/greater-minnesota/", topics: ["state"] },
   { id: "mn-dnr", name: "Minnesota DNR", area: "Minnesota", url: "https://www.dnr.state.mn.us/news/index.html", homepage: "https://www.dnr.state.mn.us/news/index.html", topics: ["outdoors"], format: "dnr" },
@@ -37,6 +40,8 @@ export const patchLinks = [
 ].map(({ name, slug }) => ({ name, url: `https://patch.com/minnesota/${slug}`, calendar: `https://patch.com/minnesota/${slug}/calendar` }));
 
 export const extraLinks = [
+  { name: "Lakeville city news", url: "https://www.lakevillemn.gov/CivicAlerts.aspx" },
+  { name: "Lakeville city calendar", url: "https://www.lakevillemn.gov/Calendar.aspx" },
   { name: "Dakota County news", url: "https://dakotacountymn.gov/government/news" },
   { name: "Dakota County Parks programs", url: "https://dakotacountymn.gov/parks/programs-events" },
   { name: "Eagan city calendar", url: "https://cityofeagan.com/calendar" },
