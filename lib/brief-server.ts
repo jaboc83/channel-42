@@ -1,3 +1,8 @@
+import { eventWindowEnd, identifyMarketEvent, restaurantOpeningEvents } from "./featured-calendar.ts";
+import { majorSportsCalendars } from "./calendar-major-sports.ts";
+import { loonsLynxFrostCalendars } from "./calendar-loons-lynx-frost.ts";
+import { orchestraCalendars } from "./calendar-orchestra.ts";
+import { farmersMarketCalendars } from "./calendar-farmers-markets.ts";
 import { collectFood, parseFoodReports } from "./food.ts";
 import { foodRoster } from "./food-roster.ts";
 import { calendarSources, newsSources, type NewsSource } from "./sources.ts";
@@ -6,7 +11,7 @@ import { centralDay, clockMinutes, combineHeadlines, isLocalCalendarEvent, parse
 const refreshAfter = 10 * 60 * 1000;
 const retireAfter = 24 * 60 * 60 * 1000;
 const payloadLimit = 2 * 1024 * 1024;
-type Source = { id: string; name: string; url: string; homepage: string };
+type Source = { id: string; name: string; homepage: string; coverage?: "verified-list" };
 type Entry<T> = { data: T[]; checked: number };
 const cache = new Map<string, Entry<unknown>>();
 let refreshing: Promise<Brief> | undefined;
@@ -32,47 +37,55 @@ async function download(url: string) {
   } finally { reader.releaseLock(); }
   return body + decoder.decode();
 }
-async function load<T, S extends Source>(source: S, parse: (body: string, source: S) => T[], now: number) {
+async function load<T, S extends Source>(source: S, read: (source: S) => Promise<T[]>, now: number) {
   const before = cache.get(source.id) as Entry<T> | undefined;
   let state: FeedStatus["state"] = "live";
   let data = before?.data ?? [];
   if (!before || now - before.checked >= refreshAfter) {
     try {
-      data = parse(await download(source.url), source);
+      data = await read(source);
       cache.set(source.id, { data, checked: now });
     } catch {
       if (before && now - before.checked < retireAfter) state = "cached";
       else { state = "unavailable"; data = []; }
     }
   }
-  return { data, status: { id: source.id, name: source.name, homepage: source.homepage, state, count: data.length } };
+  return { data, status: { id: source.id, name: source.name, homepage: source.homepage, state, count: data.length, ...(source.coverage ? { coverage: source.coverage } : {}) } };
 }
 async function loadNews(source: NewsSource, now: number) {
-  const { data: [bundle], status } = await load(source, (body, current) => [{
-    headlines: parseNews(body, current),
-    food: current.id === "scoop-food" ? parseFoodReports(body, current.name) : [],
-  }], now);
+  const { data: [bundle], status } = await load(source, async current => {
+    const body = await download(current.url);
+    return [{
+      headlines: parseNews(body, current),
+      food: current.id === "scoop-food" ? parseFoodReports(body, current.name) : [],
+    }];
+  }, now);
   const headlines = bundle?.headlines ?? [];
   return { data: headlines, food: bundle?.food ?? [], status: { ...status, count: headlines.length } };
 }
 async function makeBrief(): Promise<Brief> {
   const now = new Date();
-  const [news, calendars] = await Promise.all([
-    Promise.all(newsSources.map((source) => loadNews(source, +now))),
-    Promise.all(calendarSources.map((source) => load(source, parseEvents, +now))),
-  ]);
   const today = centralDay(now);
-  const until = centralDay(new Date(+now + 62 * 86400000));
+  const until = eventWindowEnd(today);
+  const window = { now, today, until };
+  const featuredSources = [...orchestraCalendars, ...majorSportsCalendars, ...loonsLynxFrostCalendars, ...farmersMarketCalendars];
+  const [news, calendars, featured] = await Promise.all([
+    Promise.all(newsSources.map((source) => loadNews(source, +now))),
+    Promise.all(calendarSources.map(source => load(source, async current => parseEvents(await download(current.url), current), +now))),
+    Promise.all(featuredSources.map(source => load(source, current => current.load(window), +now))),
+  ]);
+  const food = collectFood(foodRoster, news.flatMap(result => result.food), now);
   const seen = new Set<string>();
-  const events = calendars.flatMap((result) => result.data).filter((event) => {
+  const calendarEvents = [...calendars, ...featured].flatMap(result => result.data);
+  const events = [...calendarEvents.map(identifyMarketEvent), ...restaurantOpeningEvents(food)].filter((event) => {
     if (!isLocalCalendarEvent(event) || event.day < today || event.day > until || seen.has(event.id)) return false;
     seen.add(event.id);
     return true;
   }).sort((a,b) => a.day.localeCompare(b.day) || clockMinutes(a.time) - clockMinutes(b.time) || a.title.localeCompare(b.title));
   return {
     checkedAt: now.toISOString(), headlines: combineHeadlines(news.flatMap((result) => result.data), now),
-    events, food: collectFood(foodRoster, news.flatMap((result) => result.food), now),
-    sources: [...news, ...calendars].map((result) => result.status),
+    events, food,
+    sources: [...news, ...calendars, ...featured].map((result) => result.status),
   };
 }
 export function getBrief() {
