@@ -72,30 +72,27 @@ function RosterSection({ id, title, people, initiallyOpen = true, children }: {
 
 export default function Representatives() {
   return <section className="representatives-view" id="representatives" aria-labelledby="representatives-title">
-    <div className="section-title">
+    <div className="section-title representatives-heading">
       <div>
-        <p className="eyebrow">Civic directory</p>
         <h2 id="representatives-title">Your representatives</h2>
-        <p>For Lakeville residents in Minnesota House District 57B and Lakeville Area Schools (ISD 194).</p>
+        <p>Lakeville · MN House 57B · ISD 194</p>
       </div>
     </div>
-    <aside className="representatives-note" aria-label="About this directory">
-      <p><strong>Current officeholders</strong> · Verified <time dateTime={representativesUpdated}>{representativesDateLabel}</time>. New terms start on different dates in January.</p>
-      <p>Hover or tap an office title to see what it does. Party labels appear for partisan elected offices. DFL is Minnesota’s Democratic–Farmer–Labor Party.</p>
-      <p>Districts don’t always overlap. These official lookups open outside Channel 42; we don’t ask for your address.</p>
-      <ul className="representatives-links">{districtLookups.map((link) => <li key={link.href}><OfficialLink link={link} /></li>)}</ul>
-    </aside>
-    <nav className="representatives-jump" aria-label="Jump to a government level">
-      {representatives.map((group) => <a key={group.id} href={`${representativesFragment}-${group.id}`}>{group.title}</a>)}
-      <a href={`${representativesFragment}-executive`}>Federal executive</a>
-      <a href={`${representativesFragment}-supreme-court`}>U.S. Supreme Court</a>
-    </nav>
+    <details className="representatives-tools">
+      <summary>Jump to a section or find your district</summary>
+      <div className="representatives-note">
+        <nav className="representatives-jump" aria-label="Jump to a government level">
+          {representatives.map((group) => <a key={group.id} href={`${representativesFragment}-${group.id}`}>{group.title}</a>)}
+          <a href={`${representativesFragment}-executive`}>Federal executive</a>
+          <a href={`${representativesFragment}-supreme-court`}>U.S. Supreme Court</a>
+        </nav>
+        <p><strong>Current officeholders</strong> · Verified <time dateTime={representativesUpdated}>{representativesDateLabel}</time>. New terms start on different dates in January.</p>
+        <p>Hover or tap an office title to see what it does. Party labels appear for partisan elected offices. DFL is Minnesota’s Democratic–Farmer–Labor Party.</p>
+        <p>Districts don’t always overlap. These official lookups open outside Channel 42; we don’t ask for your address.</p>
+        <ul className="representatives-links">{districtLookups.map((link) => <li key={link.href}><OfficialLink link={link} /></li>)}</ul>
+      </div>
+    </details>
     {representatives.map((group) => <RosterSection key={group.id} id={group.id} title={group.title} people={group.contacts}>
-      <p>{group.description}</p>
-      <ul className="representatives-links">
-        {group.groupEmail && <li><a href={`mailto:${group.groupEmail}`}>Email the full council</a></li>}
-        {group.links.map((link) => <li key={link.href}><OfficialLink link={link} /></li>)}
-      </ul>
       <ul className="representatives-list">
         {group.contacts.map((contact) => <li key={contact.name}>
           <div className="representative-person">
@@ -111,6 +108,13 @@ export default function Representatives() {
           </ul>
         </li>)}
       </ul>
+      <div className="representatives-group-meta">
+        <p>{group.description}</p>
+        <ul className="representatives-links">
+          {group.groupEmail && <li><a href={`mailto:${group.groupEmail}`}>Email the full council</a></li>}
+          {group.links.map((link) => <li key={link.href}><OfficialLink link={link} /></li>)}
+        </ul>
+      </div>
     </RosterSection>)}
     <RosterSection id="executive" title="Federal executive" people={executiveGroups.flatMap((group) => group.officials)} initiallyOpen={false}>
       <p>Current officeholders · Verified <time dateTime={executiveCheckedAt}>{executiveDateLabel}</time>.</p>
