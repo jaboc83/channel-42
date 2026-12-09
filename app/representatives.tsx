@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   districtLookups,
   representatives,
@@ -9,6 +10,7 @@ import {
 
 import { executiveCheckedAt, executiveDateLabel, executiveGroups, executiveSources } from "../lib/executive-roster";
 import { representativePortraits } from "../lib/representative-portraits";
+import { judicialTenure, supremeCourtBiographies, supremeCourtJustices } from "../lib/supreme-court";
 import RepresentativeRole from "./representative-role";
 import { formatOfficeDate, groupOfficeTermSources, officeTerms } from "../lib/office-terms";
 
@@ -34,7 +36,9 @@ function TermDates({ name }: { name: string }) {
   return <div className="representative-term">
     <p>{term.kind === "elected"
       ? <><strong>Current term:</strong> {start} – <time dateTime={term.end}>{formatOfficeDate(term.end)}</time>.</>
-      : <><strong>{term.inOfficeBy ? "In office by" : "Took office:"}</strong> {start}. No fixed end date.</>}
+      : term.kind === "judicial"
+        ? <><strong>Sworn in:</strong> {start}. Lifetime appointment.</>
+        : <><strong>{term.inOfficeBy ? "In office by" : "Took office:"}</strong> {start}. No fixed end date.</>}
     </p>
     {term.kind === "elected" && term.note && <p>{term.note}</p>}
   </div>;
@@ -44,6 +48,26 @@ export const representativesFragment = "#representatives";
 
 function OfficialLink({ link }: { link: ContactLink }) {
   return <a href={link.href} target="_blank" rel="noreferrer">{link.label}</a>;
+}
+
+type RosterEntry = { name: string; role: string };
+
+function RosterSection({ id, title, people, initiallyOpen = true, children }: {
+  id: string;
+  title: string;
+  people: readonly RosterEntry[];
+  initiallyOpen?: boolean;
+  children: ReactNode;
+}) {
+  return <section className="representatives-group" id={`representatives-${id}`} aria-labelledby={`representatives-title-${id}`}>
+    <details className="representatives-disclosure" open={initiallyOpen}>
+      <summary><h3 id={`representatives-title-${id}`}>{title}</h3></summary>
+      <div className="representatives-group-content">{children}</div>
+    </details>
+    <ul className="representatives-compact">
+      {people.map(({ name, role }) => <li key={name}><strong>{name}</strong><span>{role}</span></li>)}
+    </ul>
+  </section>;
 }
 
 export default function Representatives() {
@@ -64,9 +88,9 @@ export default function Representatives() {
     <nav className="representatives-jump" aria-label="Jump to a government level">
       {representatives.map((group) => <a key={group.id} href={`${representativesFragment}-${group.id}`}>{group.title}</a>)}
       <a href={`${representativesFragment}-executive`}>Federal executive</a>
+      <a href={`${representativesFragment}-supreme-court`}>U.S. Supreme Court</a>
     </nav>
-    {representatives.map((group) => <section className="representatives-group" key={group.id} id={`representatives-${group.id}`} aria-labelledby={`representatives-title-${group.id}`}>
-      <h3 id={`representatives-title-${group.id}`}>{group.title}</h3>
+    {representatives.map((group) => <RosterSection key={group.id} id={group.id} title={group.title} people={group.contacts} initiallyOpen={group.id !== "congress"}>
       <p>{group.description}</p>
       <ul className="representatives-links">
         {group.groupEmail && <li><a href={`mailto:${group.groupEmail}`}>Email the full council</a></li>}
@@ -87,9 +111,8 @@ export default function Representatives() {
           </ul>
         </li>)}
       </ul>
-    </section>)}
-    <section className="representatives-group" id="representatives-executive" aria-labelledby="representatives-title-executive">
-      <h3 id="representatives-title-executive">Federal executive</h3>
+    </RosterSection>)}
+    <RosterSection id="executive" title="Federal executive" people={executiveGroups.flatMap((group) => group.officials)} initiallyOpen={false}>
       <p>Current officeholders · Verified <time dateTime={executiveCheckedAt}>{executiveDateLabel}</time>.</p>
       <ul className="representatives-links">{executiveSources.map((link) => <li key={link.href}><OfficialLink link={link} /></li>)}</ul>
       {executiveGroups.map((group) => <section className="executive-subgroup" key={group.title} aria-label={group.title}>
@@ -104,13 +127,30 @@ export default function Representatives() {
           </li>)}
         </ul>
       </section>)}
-    </section>
+    </RosterSection>
+    <RosterSection id="supreme-court" title="U.S. Supreme Court" people={supremeCourtJustices} initiallyOpen={false}>
+      <p>The Court’s nine sitting justices are listed with the chief justice first, then by seniority.</p>
+      <ul className="representatives-links">
+        <li><OfficialLink link={{ label: "Official biographies and portraits", href: supremeCourtBiographies }} /></li>
+      </ul>
+      <ul className="representatives-list">
+        {supremeCourtJustices.map((person) => <li key={person.name}>
+          <div className="representative-person">
+            <Portrait name={person.name} />
+            <div><RepresentativeRole title={person.role} /><h4>{person.name}</h4></div>
+          </div>
+          <TermDates name={person.name} />
+        </li>)}
+      </ul>
+    </RosterSection>
     <details className="portrait-credits" id="representatives-sources">
       <summary>Term sources and portrait credits</summary>
       <h4>Term sources</h4>
       <ul>{groupOfficeTermSources().map(({ names, href }) => <li key={href}>
         <OfficialLink link={{ label: names.join(", "), href }} />
-      </li>)}</ul>
+      </li>)}
+        <li><OfficialLink link={{ label: "Judicial tenure (Article III)", href: judicialTenure }} /></li>
+      </ul>
       <h4>Portrait credits</h4>
       <p>Portraits are stored on Channel 42. Initials appear where a reusable portrait wasn’t verified.</p>
       <ul>{Object.entries(representativePortraits).map(([name, photo]) => <li key={name}>

@@ -1,4 +1,6 @@
 const responsibilities: ReadonlyMap<string, string> = new Map([
+  ["Chief Justice of the United States", "Presides over Supreme Court sessions and votes on cases alongside the other justices."],
+  ["Associate Justice", "Hears and decides cases before the Supreme Court, including disputes over federal law and the Constitution."],
   ["Mayor", "Presides over City Council meetings and votes on city ordinances, budgets, and policies."],
   ["Council member", "Votes on city ordinances, the budget, zoning, and policies for local services."],
   ["Chair", "Leads school board meetings and helps the board carry out its work."],
