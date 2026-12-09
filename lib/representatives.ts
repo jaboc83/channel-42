@@ -1,7 +1,9 @@
+export type PoliticalParty = "republican" | "dfl" | "democratic" | "independent";
 export type ContactLink = { label: string; href: string };
 export type Representative = {
   name: string;
   role: string;
+  party?: PoliticalParty;
   phone: string;
   email?: string;
   website?: ContactLink;
@@ -76,8 +78,8 @@ export const representatives: RepresentativeGroup[] = [
     description: "State laws, the state budget, and constituent help with Minnesota agencies.",
     links: [{ label: "Official Minnesota district lookup", href: "https://gis.lcc.mn.gov/iMaps/districts/" }],
     contacts: [
-      { name: "Jeff Witte", role: "Minnesota House · District 57B", phone: "651-296-4240", email: "rep.jeff.witte@house.mn.gov", website: { label: "Official profile", href: "https://www.house.mn.gov/members/profile/15570" } },
-      { name: "Zach Duckworth", role: "Minnesota Senate · District 57", phone: "651-296-7633", website: { label: "Official email form", href: "https://www.mnsenate.gov/members/email-form/1246" } },
+      { name: "Jeff Witte", party: "republican", role: "Minnesota House · District 57B", phone: "651-296-4240", email: "rep.jeff.witte@house.mn.gov", website: { label: "Official profile", href: "https://www.house.mn.gov/members/profile/15570" } },
+      { name: "Zach Duckworth", party: "republican", role: "Minnesota Senate · District 57", phone: "651-296-7633", website: { label: "Official email form", href: "https://www.mnsenate.gov/members/email-form/1246" } },
     ],
   },
   {
@@ -89,9 +91,9 @@ export const representatives: RepresentativeGroup[] = [
       { label: "Official Minnesota Senate delegation", href: "https://www.senate.gov/states/MN/intro.htm" },
     ],
     contacts: [
-      { name: "Angie Craig", role: "U.S. House · Minnesota’s 2nd District", phone: "651-846-2120", detail: "Eagan district office.", website: { label: "Official contact form", href: "https://craig.house.gov/contact" } },
-      { name: "Amy Klobuchar", role: "U.S. Senate · Minnesota", phone: "612-727-5220", detail: "Minnesota office.", website: { label: "Official contact form", href: "https://www.klobuchar.senate.gov/public/index.cfm/email-amy" } },
-      { name: "Tina Smith", role: "U.S. Senate · Minnesota", phone: "651-221-1016", detail: "Minnesota office.", website: { label: "Official contact form", href: "https://www.smith.senate.gov/contact/" } },
+      { name: "Angie Craig", party: "dfl", role: "U.S. House · Minnesota’s 2nd District", phone: "651-846-2120", detail: "Eagan district office.", website: { label: "Official contact form", href: "https://craig.house.gov/contact" } },
+      { name: "Amy Klobuchar", party: "dfl", role: "U.S. Senate · Minnesota", phone: "612-727-5220", detail: "Minnesota office.", website: { label: "Official contact form", href: "https://www.klobuchar.senate.gov/public/index.cfm/email-amy" } },
+      { name: "Tina Smith", party: "dfl", role: "U.S. Senate · Minnesota", phone: "651-221-1016", detail: "Minnesota office.", website: { label: "Official contact form", href: "https://www.smith.senate.gov/contact/" } },
     ],
   },
 ];

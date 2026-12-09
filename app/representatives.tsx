@@ -4,7 +4,27 @@ import {
   representativesDateLabel,
   representativesUpdated,
   type ContactLink,
+  type PoliticalParty,
 } from "../lib/representatives";
+
+import { executiveCheckedAt, executiveDateLabel, executiveGroups, executiveSources } from "../lib/executive-roster";
+import { representativePortraits } from "../lib/representative-portraits";
+import RepresentativeRole from "./representative-role";
+
+function Portrait({ name }: { name: string }) {
+  const photo = representativePortraits[name];
+  const nameParts = name.split(/\s+/).filter(part => !/^(?:jr\.?|sr\.?|ii|iii|iv)$/i.test(part));
+  const initials = [nameParts[0], nameParts.length > 1 ? nameParts.at(-1) : undefined].map(part => part?.[0] ?? "").join("");
+  return photo
+    ? <img className="representative-portrait" src={photo.image} alt="" width={48} height={48} loading="lazy" decoding="async" />
+    : <span className="representative-portrait representative-initials" aria-hidden="true">{initials}</span>;
+}
+
+const partyLabels: Record<PoliticalParty, string> = { republican: "Republican", dfl: "DFL", democratic: "Democratic", independent: "Independent" };
+
+function PartyBadge({ party }: { party?: PoliticalParty }) {
+  return party ? <span className={`representatives-party representatives-party-${party}`}>{partyLabels[party]}</span> : null;
+}
 
 export const representativesFragment = "#representatives";
 
@@ -23,11 +43,13 @@ export default function Representatives() {
     </div>
     <aside className="representatives-note" aria-label="About this directory">
       <p><strong>Current officeholders</strong> · Verified <time dateTime={representativesUpdated}>{representativesDateLabel}</time>. New terms start on different dates in January.</p>
+      <p>Hover or tap an office title to see what it does. Party labels appear for partisan elected offices. DFL is Minnesota’s Democratic–Farmer–Labor Party.</p>
       <p>Districts don’t always overlap. These official lookups open outside Channel 42; we don’t ask for your address.</p>
       <ul className="representatives-links">{districtLookups.map((link) => <li key={link.href}><OfficialLink link={link} /></li>)}</ul>
     </aside>
     <nav className="representatives-jump" aria-label="Jump to a government level">
       {representatives.map((group) => <a key={group.id} href={`${representativesFragment}-${group.id}`}>{group.title}</a>)}
+      <a href={`${representativesFragment}-executive`}>Federal executive</a>
     </nav>
     {representatives.map((group) => <section className="representatives-group" key={group.id} id={`representatives-${group.id}`} aria-labelledby={`representatives-title-${group.id}`}>
       <h3 id={`representatives-title-${group.id}`}>{group.title}</h3>
@@ -38,8 +60,10 @@ export default function Representatives() {
       </ul>
       <ul className="representatives-list">
         {group.contacts.map((contact) => <li key={contact.name}>
-          <p className="representatives-role">{contact.role}</p>
-          <h4>{contact.name}</h4>
+          <div className="representative-person">
+            <Portrait name={contact.name} />
+            <div><RepresentativeRole title={contact.role} /><h4>{contact.name}</h4><PartyBadge party={contact.party} /></div>
+          </div>
           {contact.detail && <p className="representatives-detail">{contact.detail}</p>}
           <ul className="representatives-links">
             <li><a href={`tel:+1${contact.phone.replace(/\D/g, "")}`} aria-label={`Call ${contact.name} at ${contact.phone}`}>{contact.phone}</a></li>
@@ -49,5 +73,30 @@ export default function Representatives() {
         </li>)}
       </ul>
     </section>)}
+    <section className="representatives-group" id="representatives-executive" aria-labelledby="representatives-title-executive">
+      <h3 id="representatives-title-executive">Federal executive</h3>
+      <p>Current officeholders · Verified <time dateTime={executiveCheckedAt}>{executiveDateLabel}</time>.</p>
+      <ul className="representatives-links">{executiveSources.map((link) => <li key={link.href}><OfficialLink link={link} /></li>)}</ul>
+      {executiveGroups.map((group) => <section className="executive-subgroup" key={group.title} aria-label={group.title}>
+        <h4>{group.title}</h4>
+        <ul className="representatives-list">
+          {group.officials.map((person) => <li key={person.name}>
+            <div className="representative-person">
+              <Portrait name={person.name} />
+              <div><RepresentativeRole title={person.role} /><h5>{person.name}</h5><PartyBadge party={person.party} /></div>
+            </div>
+          </li>)}
+        </ul>
+      </section>)}
+    </section>
+    <details className="portrait-credits">
+      <summary>Portrait credits</summary>
+      <p>Portraits are stored on Channel 42. Initials appear where a reusable portrait wasn’t verified.</p>
+      <ul>{Object.entries(representativePortraits).map(([name, photo]) => <li key={name}>
+        <OfficialLink link={{ label: name, href: photo.source }} />: {photo.credit}. {photo.licenseUrl
+          ? <OfficialLink link={{ label: photo.license, href: photo.licenseUrl }} />
+          : photo.license}. Resized and displayed as a thumbnail.
+      </li>)}</ul>
+    </details>
   </section>;
 }
