@@ -71,10 +71,11 @@ export default function SourceDirectoryDialog({ brief }: { brief?: Brief }) {
           </li>)}</ul>
         </section>}
         <section className="directory">
-          <h3>Food reporting</h3>
+          <h3>Food &amp; independent shops</h3>
+          <p>Shop listings use South Metro Scoop and KYMN reporting. Cards link directly to the original source.</p>
           <ul><li>
             <SourceLink href={northfieldFoodSource.homepage}>{northfieldFoodSource.name} · Northfield</SourceLink>
-            <span>{northfieldFoodStatus ? feedStatus[northfieldFoodStatus] : "Restaurant coverage"}</span>
+            <span>{northfieldFoodStatus ? feedStatus[northfieldFoodStatus] : "Restaurant and shop coverage"}</span>
           </li></ul>
         </section>
         <section className="directory">

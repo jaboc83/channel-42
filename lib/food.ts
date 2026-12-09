@@ -32,7 +32,7 @@ export function restaurantMapHref(address?: string): string | undefined {
   return url.href;
 }
 
-const southMetroCities = [
+export const southMetroCities = [
   "Apple Valley", "Bloomington", "Burnsville", "Eagan", "Edina", "Farmington",
   "Hastings", "Inver Grove Heights", "Lakeville", "Mendota Heights", "Northfield",
   "Prior Lake", "Rosemount", "Savage", "Shakopee", "South St. Paul", "West St. Paul",

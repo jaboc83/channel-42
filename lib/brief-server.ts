@@ -4,6 +4,7 @@ import { loonsLynxFrostCalendars } from "./calendar-loons-lynx-frost.ts";
 import { orchestraCalendars } from "./calendar-orchestra.ts";
 import { farmersMarketCalendars } from "./calendar-farmers-markets.ts";
 import { collectFood, northfieldFoodSource, parseFoodReports } from "./food.ts";
+import { collectShops, parseShopReports, shopRoster } from "./shops.ts";
 import { foodRoster } from "./food-roster.ts";
 import { calendarSources, newsSources, type NewsSource } from "./sources.ts";
 import { centralDay, clockMinutes, combineHeadlines, isLocalCalendarEvent, parseEvents, parseNews, type Brief, type FeedStatus } from "./feed-model.ts";
@@ -58,10 +59,11 @@ async function loadNews(source: NewsSource, now: number) {
     return [{
       headlines: parseNews(body, current),
       food: current.id === "scoop-food" ? parseFoodReports(body, current.name) : [],
+      shops: current.id.startsWith("scoop") ? parseShopReports(body, current.name, "scoop") : [],
     }];
   }, now);
   const headlines = bundle?.headlines ?? [];
-  return { data: headlines, food: bundle?.food ?? [], status: { ...status, count: headlines.length } };
+  return { data: headlines, food: bundle?.food ?? [], shops: bundle?.shops ?? [], status: { ...status, count: headlines.length } };
 }
 async function makeBrief(): Promise<Brief> {
   const now = new Date();
@@ -76,10 +78,11 @@ async function makeBrief(): Promise<Brief> {
     load(northfieldFoodSource, async source => {
       const body = await download(source.url);
       if (!/<rss\b/i.test(body)) throw Error("Northfield food feed unavailable");
-      return parseFoodReports(body, source.name, "kymn");
+      return [{ food: parseFoodReports(body, source.name, "kymn"), shops: parseShopReports(body, source.name, "kymn") }];
     }, +now),
   ]);
-  const food = collectFood(foodRoster, [...news.flatMap(result => result.food), ...northfieldFood.data], now);
+  const food = collectFood(foodRoster, [...news.flatMap(result => result.food), ...(northfieldFood.data[0]?.food ?? [])], now);
+  const shops = collectShops(shopRoster, [...news.flatMap(result => result.shops), ...(northfieldFood.data[0]?.shops ?? [])], now);
   const seen = new Set<string>();
   const calendarEvents = [...calendars, ...featured].flatMap(result => result.data);
   const events = [...calendarEvents.map(identifyMarketEvent), ...restaurantOpeningEvents(food)].filter((event) => {
@@ -89,8 +92,8 @@ async function makeBrief(): Promise<Brief> {
   }).sort((a,b) => a.day.localeCompare(b.day) || clockMinutes(a.time) - clockMinutes(b.time) || a.title.localeCompare(b.title));
   return {
     checkedAt: now.toISOString(), headlines: combineHeadlines(news.flatMap((result) => result.data), now),
-    events, food,
-    sources: [...news, ...calendars, ...featured, northfieldFood].map((result) => result.status),
+    events, food, shops,
+    sources: [...news, ...calendars, ...featured].map((result) => result.status).concat({ ...northfieldFood.status, count: (northfieldFood.data[0]?.food.length ?? 0) + (northfieldFood.data[0]?.shops.length ?? 0) }),
   };
 }
 export function getBrief() {
