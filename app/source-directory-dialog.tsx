@@ -1,0 +1,73 @@
+"use client";
+
+import { useRef, type MouseEvent, type ReactNode } from "react";
+import { minnesotaTags } from "../lib/bluesky";
+import type { Brief, FeedStatus } from "../lib/feed-model";
+import { calendarSources, extraLinks, newsSources, patchLinks } from "../lib/sources";
+import "./source-directory-dialog.css";
+
+const feedStatus: Record<FeedStatus["state"], string> = {
+  live: "Connected",
+  cached: "Showing cached data",
+  unavailable: "Temporarily unavailable",
+};
+
+function SourceLink({ href, children }: { href: string; children: ReactNode }) {
+  return <a href={href} target="_blank" rel="noreferrer">{children}</a>;
+}
+
+export default function SourceDirectoryDialog({ brief }: { brief?: Brief }) {
+  const trigger = useRef<HTMLAnchorElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const statusById = new Map(brief?.sources.map(item => [item.id, item.state]));
+
+  function open(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const panel = dialog.current;
+    if (panel && !panel.open) {
+      panel.scrollTop = 0;
+      panel.showModal();
+    }
+  }
+
+  return <>
+    <a href="#sources" ref={trigger} aria-haspopup="dialog" aria-controls="sources" onClick={open}>Sources</a>
+    <dialog id="sources" className="source-dialog" ref={dialog} aria-labelledby="source-dialog-title"
+      onClose={() => trigger.current?.focus({ preventScroll: true })}>
+      <div className="source-dialog-bar">
+        <h2 id="source-dialog-title">Source directory</h2>
+        <button type="button" className="icon-button" onClick={() => dialog.current?.close()}>Close</button>
+      </div>
+      <div className="source-dialog-body">
+        <p className="source-dialog-intro">Headlines and event titles link to original publications and calendars. Food cards cite their reporting, restaurant announcements, or reviews.</p>
+        <section className="directory">
+          <h3>Local Patch editions</h3>
+          <p>Direct links to Patch’s news and event pages. Patch stories aren’t copied into this feed.</p>
+          <ul>{patchLinks.map(source => <li key={source.name}>
+            <SourceLink href={source.url}>{source.name}</SourceLink>
+            <SourceLink href={source.calendar}>Calendar</SourceLink>
+          </li>)}</ul>
+        </section>
+        <section className="directory">
+          <h3>Headline &amp; calendar sources</h3>
+          <ul>{[...newsSources, ...calendarSources].map(source => {
+            const status = statusById.get(source.id);
+            return <li key={source.id}>
+              <SourceLink href={source.homepage}>{source.name}</SourceLink>
+              <span>{status ? feedStatus[status] : source.area}</span>
+            </li>;
+          })}</ul>
+        </section>
+        <section className="directory">
+          <h3>More local calendars &amp; updates</h3>
+          <ul>{extraLinks.map(source => <li key={source.name}><SourceLink href={source.url}>{source.name}</SourceLink></li>)}</ul>
+        </section>
+        <section className="directory">
+          <h3>Bluesky hashtags</h3>
+          <ul>{minnesotaTags.map(tag => <li key={tag}><SourceLink href={`https://bsky.app/hashtag/${tag}`}>#{tag}</SourceLink></li>)}</ul>
+        </section>
+      </div>
+    </dialog>
+  </>;
+}

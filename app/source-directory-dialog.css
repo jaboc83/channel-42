@@ -1,0 +1,56 @@
+.source-dialog {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px #22171250;
+  color: var(--ink);
+  inline-size: min(42rem, calc(100% - 1.5rem));
+  max-block-size: calc(100% - 1.5rem);
+  max-block-size: calc(100dvb - 1.5rem);
+  overscroll-behavior: contain;
+  padding: 0;
+}
+
+.source-dialog::backdrop {
+  background: #21140fc2;
+}
+
+body:has(.source-dialog[open]) {
+  overflow: hidden;
+}
+
+.source-dialog-bar {
+  align-items: center;
+  background: var(--surface);
+  border-block-end: 1px solid var(--rule);
+  display: flex;
+  gap: .75rem;
+  inset-block-start: 0;
+  justify-content: space-between;
+  padding: .85rem clamp(.8rem, 4vw, 1.35rem);
+  position: sticky;
+  z-index: 1;
+}
+
+.source-dialog-bar h2 {
+  font-size: clamp(1.4rem, 4vw, 1.95rem);
+  margin: 0;
+}
+
+.source-dialog-body {
+  padding: .85rem clamp(.8rem, 4vw, 1.35rem) 1.35rem;
+}
+
+.source-dialog-intro {
+  color: var(--muted);
+  margin: 0;
+}
+
+.source-dialog .directory {
+  background: var(--bg);
+  padding: .8rem clamp(.7rem, 3vw, 1.05rem);
+}
+
+.source-dialog .directory li {
+  flex-wrap: wrap;
+}
