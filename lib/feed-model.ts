@@ -126,6 +126,8 @@ function icalText(raw: string) {
 }
 const civicCalendarTitle = /\b(?:city council|county board|school board|planning commission|park board meeting|public hearing|work session|board meeting|advisory committee|city committee|municipal meeting|commissioners)\b/i;
 const civicParkOpenHouse = /\b(?:off-leash recreation area opportunities|(?:park|city) (?:master|comprehensive) plan|public engagement)\b/i;
+const canceledCalendarTitle = /^(?:cancel(?:led|ed)|postponed)\b/i;
+const nonProgramTitle = /^(?:library closed|bookmobile\b.*\b(?:assisted living|older adult|hand in hand)\b)/i;
 
 function matchesListedCity(area: string, venue: string) {
   if (area === "Minneapolis") return /(?:^|,\s*)Minneapolis(?=,|\s+MN\b|$)/i.test(venue);
@@ -168,10 +170,14 @@ export function parseEvents(body: string, source: EventSource): CalendarEvent[] 
     const title = icalText(fields.get("SUMMARY") || "");
     const url = articleUrl(fields.get("URL") || "", source.homepage);
     if (!start || !title || !url) continue;
+    if (source.publicProgramsOnly && (civicCalendarTitle.test(title) || civicParkOpenHouse.test(title) ||
+        canceledCalendarTitle.test(title) || nonProgramTitle.test(title) ||
+        /\bholiday closing\b/i.test(fields.get("CATEGORIES") ?? "") ||
+        /^(?:PRIVATE|CONFIDENTIAL)$/i.test(fields.get("CLASS") ?? ""))) continue;
     const venue = icalText(fields.get("LOCATION") || "");
     const kind = source.kind ?? "library";
     if (metroEventLabel(source.area) && (!matchesListedCity(source.area, venue) ||
-        civicCalendarTitle.test(title) || civicParkOpenHouse.test(title) || /^(?:cancel(?:led|ed)|postponed)\b/i.test(title))) continue;
+        civicCalendarTitle.test(title) || civicParkOpenHouse.test(title) || canceledCalendarTitle.test(title))) continue;
     const [, year, month, date, hours, minutes, seconds, utc] = start;
     const isoDay = `${year}-${month}-${date}`;
     const instant = utc ? new Date(`${isoDay}T${hours}:${minutes}:${seconds}Z`) : undefined;

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { majorSportsCalendars, parseEspnHomeGames, parseTwinsHomeGames, parseWildHomeGames } from "../lib/calendar-major-sports.ts";
+import { majorSportsCalendars, parseEspnHomeGames, parseSaintsHomeGames, parseTwinsHomeGames, parseWildHomeGames } from "../lib/calendar-major-sports.ts";
+
+import { metroEventLabel } from "../lib/sources.ts";
 
 const winter = { today: "2026-12-09", until: "2027-02-09", now: new Date("2026-12-09T20:00:00Z") };
 const season = { today: "2027-04-02", until: "2027-04-12", now: new Date("2027-04-02T00:00:00Z") };
@@ -91,4 +93,38 @@ test("Wild use the NHL matchup date and ignore postponed and neutral games", () 
   assert.equal(result[0].area, "St. Paul");
   assert.equal(result[0].url, "https://www.nhl.com/gamecenter/wpg-vs-min/2026/12/12/2026020517");
   assert.ok(majorSportsCalendars.every(row => row.homepage.startsWith("https://")));
+});
+
+test("Saints accept only public CHS Field home games, preserve the STP label and omit TBD times", () => {
+  const opener = {
+    gamePk: 860667, gameDate: "2027-03-26T23:37:00Z", officialDate: "2027-03-26",
+    venue: { id: 5472 }, status: { detailedState: "Scheduled", startTimeTBD: false },
+    teams: { home: { team: { id: 1960 } }, away: { team: { id: 416, name: "Louisville Bats" } } },
+  };
+  const games = [
+    opener,
+    { ...opener, gamePk: 860655, gameDate: "2027-03-27T05:00:00Z", officialDate: "2027-03-27",
+      status: { detailedState: "Scheduled", startTimeTBD: true } },
+    { ...opener, gamePk: 3, teams: { home: opener.teams.away, away: opener.teams.home } },
+    { ...opener, gamePk: 4, venue: { id: 3312 } },
+    { ...opener, gamePk: 5, neutralSite: true },
+    { ...opener, gamePk: 6, status: { detailedState: "Postponed" } },
+    { ...opener, gamePk: 7, reverseHomeAwayStatus: true },
+    { ...opener, gamePk: 8, publicFacing: false },
+    { ...opener, gamePk: 9, gameDate: "2027-03-29T23:37:00Z" },
+  ];
+  const dates = { dates: [{ date: opener.officialDate, games }] };
+  const spring = { today: "2027-03-26", until: "2027-03-27", now: new Date("2027-03-26T12:00:00Z") };
+  const result = parseSaintsHomeGames(dates, spring);
+  assert.deepEqual(result.map(({ id, day, time }) => [id, day, time]), [
+    ["saints-860667", "2027-03-26", "6:37 PM"], ["saints-860655", "2027-03-27", undefined],
+  ]);
+  assert.deepEqual(result[0], {
+    id: "saints-860667", title: "St. Paul Saints vs. Louisville Bats", url: "https://www.milb.com/gameday/860667",
+    day: "2027-03-26", time: "6:37 PM", source: "MiLB", area: "St. Paul", venue: "CHS Field", kind: "sports",
+  });
+  assert.equal(metroEventLabel(result[0].area), "STP");
+  assert.deepEqual(parseSaintsHomeGames(dates, winter), []);
+  assert.deepEqual(parseSaintsHomeGames({ dates: [] }, winter), []);
+  assert.throws(() => parseSaintsHomeGames({}, spring));
 });

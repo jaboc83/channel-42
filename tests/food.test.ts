@@ -65,3 +65,22 @@ test("editorial records have valid dates, public sources and appropriate date la
     assert.ok(row.city && row.title && row.source && row.cuisine?.trim());
   }
 });
+
+test("KYMN restaurant reports require Northfield and a dining venue in the headline", () => {
+  const item = (title: string, key: string, domain = "kymnradio.net") => `<item>
+    <title>${title}</title><link>https://${domain}/2026/12/08/${key}/</link>
+    <description>Coverage from Northfield.</description>
+    <pubDate>Tue, 08 Dec 2026 17:00:00 GMT</pubDate></item>`;
+  const reports = parseFoodReports(`<rss><channel>${[
+    item("A new Northfield Mexican restaurant is now open", "new-cafe"),
+    item("Northfield council takes up a restaurant permit", "council"),
+    item("Faribault café has closed for good", "another-city"),
+    item("A Northfield restaurant has closed temporarily", "temporary"),
+    item("Northfield café is now open", "offsite-copy", "example.com"),
+    item("Northfield music venue is now open", "not-dining"),
+  ].join("")}</channel></rss>`, "KYMN Radio", "kymn");
+  assert.deepEqual(reports, [{
+    title: "A new Northfield Mexican restaurant is now open", city: "Northfield", cuisine: "Mexican", kind: "opened",
+    day: "2026-12-08", dateBasis: "reported", source: "KYMN Radio", href: "https://kymnradio.net/2026/12/08/new-cafe/",
+  }]);
+});

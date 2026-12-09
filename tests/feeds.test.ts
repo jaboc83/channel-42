@@ -33,6 +33,30 @@ test("library events convert UTC into Central dates and unfold iCal lines", () =
   assert.equal(centralDay(new Date("2026-07-10T03:00:00Z")), "2026-07-09");
 });
 
+test("Northfield includes public library and Arts Guild programming with local dates", () => {
+  const library = calendarSources.find(({ id }) => id === "northfield-library")!;
+  const guild = calendarSources.find(({ id }) => id === "northfield-arts-guild")!;
+  const event = (title: string, start: string, extra = "") =>
+    `BEGIN:VEVENT\r\nDTSTART${start}\r\nSUMMARY:${title}\r\nURL:/event/12\r\n${extra}END:VEVENT`;
+  const calendar = (...entries: string[]) => ["BEGIN:VCALENDAR", ...entries, "END:VCALENDAR"].join("\r\n");
+  const events = parseEvents(calendar(
+    event("Family Storytime", ":20261210T003000Z"),
+    event("Library Closed", ";VALUE=DATE:20261211", "CATEGORIES:Holiday Closing\r\n"),
+    event("Bookmobile at assisted living facilities", ":20261211T150000Z"),
+    event("City Council Meeting", ":20261211T160000Z"),
+    event("Private program", ":20261211T170000Z", "CLASS:PRIVATE\r\n"),
+    event("Canceled concert", ":20261211T180000Z"),
+  ), library);
+  assert.deepEqual(events.map(({ title, area, kind, day, time }) => ({ title, area, kind, day, time })), [
+    { title: "Family Storytime", area: "Northfield", kind: "library", day: "2026-12-09", time: "6:30 PM" },
+  ]);
+  const [workshop] = parseEvents(calendar(event("Watercolor Workshop", ";TZID=America/Chicago:20261212T130000")), guild);
+  assert.equal(workshop.kind, "community");
+  assert.equal(workshop.area, "Northfield");
+  assert.equal(workshop.time, "1:00 PM");
+  assert.equal(workshop.url, "https://northfieldartsguild.org/event/12");
+});
+
 test("MinnPost's state and Greater Minnesota stories stay off the local front page", () => {
   const sources = newsSources.filter((source) => source.id.startsWith("minnpost-"));
   assert.equal(sources.length, 2);

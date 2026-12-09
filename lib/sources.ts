@@ -7,6 +7,7 @@ export type EventSource = {
   id: string; name: string; area: string; url: string; homepage: string;
   format: "ical" | "civic";
   kind?: "library" | "community";
+  publicProgramsOnly?: boolean;
 };
 
 export const newsSources: NewsSource[] = [
@@ -40,6 +41,8 @@ export const calendarSources: EventSource[] = [
   { id: "rosemount-calendar", name: "Rosemount calendar", area: "Rosemount", url: "https://www.rosemountmn.gov/RSSFeed.aspx?ModID=58", homepage: "https://www.rosemountmn.gov/Calendar.aspx", format: "civic" },
   { id: "minneapolis-parks", name: "Minneapolis Park & Recreation Board", area: "Minneapolis", url: "https://www.minneapolisparks.org/activities-events/events/?ical=1", homepage: "https://www.minneapolisparks.org/activities-events/events/", format: "ical", kind: "community" },
   { id: "st-paul-landmark", name: "Landmark Center", area: "St. Paul", url: "https://www.landmarkcenter.org/events/?ical=1", homepage: "https://www.landmarkcenter.org/events/", format: "ical", kind: "community" },
+  { id: "northfield-library", name: "Northfield Public Library", area: "Northfield", url: "https://mynpl.libcal.com/ical_subscribe.php?src=p&cid=5442", homepage: "https://mynpl.libcal.com/calendar?cid=5442", format: "ical", kind: "library", publicProgramsOnly: true },
+  { id: "northfield-arts-guild", name: "Northfield Arts Guild", area: "Northfield", url: "https://northfieldartsguild.org/eventscalendar/?ical=1", homepage: "https://northfieldartsguild.org/eventscalendar/", format: "ical", kind: "community", publicProgramsOnly: true },
 ];
 
 export const patchLinks = [

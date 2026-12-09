@@ -2,6 +2,7 @@
 
 import { useRef, type MouseEvent, type ReactNode } from "react";
 import { minnesotaTags } from "../lib/bluesky";
+import { northfieldFoodSource } from "../lib/food";
 import type { Brief, FeedStatus } from "../lib/feed-model";
 import { calendarSources, extraLinks, newsSources, patchLinks } from "../lib/sources";
 import "./source-directory-dialog.css";
@@ -20,7 +21,8 @@ export default function SourceDirectoryDialog({ brief }: { brief?: Brief }) {
   const trigger = useRef<HTMLAnchorElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const statusById = new Map(brief?.sources.map(item => [item.id, item.state]));
-  const baseSourceIds = new Set([...newsSources, ...calendarSources].map(source => source.id));
+  const northfieldFoodStatus = statusById.get(northfieldFoodSource.id);
+  const baseSourceIds = new Set([...newsSources, ...calendarSources, northfieldFoodSource].map(source => source.id));
   const scheduleSources = brief?.sources.filter(source => !baseSourceIds.has(source.id)) ?? [];
 
   function open(event: MouseEvent<HTMLAnchorElement>) {
@@ -68,6 +70,13 @@ export default function SourceDirectoryDialog({ brief }: { brief?: Brief }) {
             <span>{source.coverage === "verified-list" ? "Selected verified dates" : feedStatus[source.state]}</span>
           </li>)}</ul>
         </section>}
+        <section className="directory">
+          <h3>Food reporting</h3>
+          <ul><li>
+            <SourceLink href={northfieldFoodSource.homepage}>{northfieldFoodSource.name} · Northfield</SourceLink>
+            <span>{northfieldFoodStatus ? feedStatus[northfieldFoodStatus] : "Restaurant coverage"}</span>
+          </li></ul>
+        </section>
         <section className="directory">
           <h3>More local calendars &amp; updates</h3>
           <ul>{extraLinks.map(source => <li key={source.name}><SourceLink href={source.url}>{source.name}</SourceLink></li>)}</ul>
