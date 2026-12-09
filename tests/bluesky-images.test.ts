@@ -24,7 +24,7 @@ test("image proxy only sends a fresh request to the fixed CDN without visitor he
     assert.equal(url, "https://cdn.bsky.app" + path);
     assert.equal(init.credentials, "omit");
     assert.equal(init.referrerPolicy, "no-referrer");
-    assert.equal(init.redirect, "error");
+    assert.equal(init.redirect, "manual");
     assert.deepEqual(init.headers, { Accept: "image/jpeg,image/png,image/webp" });
     return new Response(bytes, { headers: { "Content-Type": "image/jpeg", "Set-Cookie": "third=party" } });
   });
@@ -49,4 +49,22 @@ test("image proxy rejects non-canonical paths and non-image or oversized respons
   assert.equal(upstream.mock.callCount(), 0);
   assert.equal((await GET(request(prefix + "bafyb@jpeg"))).status, 502);
   assert.equal((await GET(request(prefix + "bafyc@jpeg"))).status, 502);
+});
+
+
+test("image proxy follows only bounded redirects to verified Bluesky image paths", async (t) => {
+  let calls = 0;
+  const permitted = prefix + "bafyd@jpeg";
+  const restricted = prefix + "bafye@jpeg";
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    calls++;
+    if (url.endsWith(permitted)) return new Response(null, { status: 302, headers: { Location: prefix + "bafyf@jpeg" } });
+    if (url.endsWith(restricted)) return new Response(null, { status: 302, headers: { Location: "https://example.com/image" } });
+    assert.equal(url, "https://cdn.bsky.app" + prefix + "bafyf@jpeg");
+    return new Response(Uint8Array.of(255, 216, 255), { headers: { "Content-Type": "application/octet-stream" } });
+  });
+  assert.equal((await GET(request(permitted))).headers.get("Content-Type"), "image/jpeg");
+  assert.equal(calls, 2);
+  assert.equal((await GET(request(restricted))).status, 502);
+  assert.equal(calls, 3);
 });

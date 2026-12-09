@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { centralDay, clockMinutes, combineHeadlines, isLocalCalendarEvent, parseEvents, parseNews } from "../lib/feed-model.ts";
-import { calendarSources, newsSources } from "../lib/sources.ts";
+import { calendarSources, metroEventLabel, newsSources } from "../lib/sources.ts";
 
 test("RSS sanitizes headline text and tracking parameters, and labels local topics", () => {
   const [story] = parseNews(`<rss><channel><item><title><![CDATA[Lakeville City council &amp; the <em>parks</em> budget]]></title>
@@ -91,4 +91,30 @@ test("news includes exactly seven days of past headlines, not older or future st
   const tooOld = { ...story, id: "old", title: "Older than a week", date: "2026-12-02T19:59:59.999Z" };
   const notYet = { ...story, id: "future", title: "Not published yet", date: "2026-12-09T20:01:00Z" };
   assert.deepEqual(combineHeadlines([tooOld, onEdge, notYet, story], base), [story, onEdge]);
+});
+
+test("Minneapolis and St. Paul calendar entries are tagged community events, not civic meetings", () => {
+  const minneapolis = calendarSources.find(source => source.area === "Minneapolis")!;
+  const stPaul = calendarSources.find(source => source.area === "St. Paul")!;
+  const event = (title: string, venue: string, id: number, status = "CONFIRMED") =>
+    `BEGIN:VEVENT\r\nDTSTART;TZID=America/Chicago:20261212T130000\r\nSUMMARY:${title}\r\nLOCATION:${venue}\r\nURL:https://parks.example/event/${id}\r\nSTATUS:${status}\r\nEND:VEVENT`;
+  const calendar = (...entries: string[]) => ["BEGIN:VCALENDAR", ...entries, "END:VCALENDAR"].join("\r\n");
+  const venues = { mpls: "Bottineau Park, Minneapolis, MN", stp: "Landmark Center, Saint Paul, MN" };
+  const metro = calendar(
+    event("Gingerbread House Party", venues.mpls, 1),
+    event("Holiday concert", venues.stp, 2),
+    event("Park Board Meeting", venues.mpls, 3),
+    event("Citywide Off-Leash Recreation Area Opportunities - Open House", venues.mpls, 4),
+    event("Cancelled concert", venues.stp, 5, "CANCELLED"),
+    event("West St. Paul market", "Market Hall, West St. Paul, MN", 6),
+  );
+  assert.deepEqual(parseEvents(metro, minneapolis).map(({ title, area, kind, time }) => ({ title, area, kind, time })), [
+    { title: "Gingerbread House Party", area: "Minneapolis", kind: "community", time: "1:00 PM" },
+  ]);
+  assert.deepEqual(parseEvents(metro, stPaul).map(({ title, area, kind }) => ({ title, area, kind })), [
+    { title: "Holiday concert", area: "St. Paul", kind: "community" },
+  ]);
+  assert.equal(metroEventLabel("Minneapolis"), "MPLS");
+  assert.equal(metroEventLabel("St. Paul"), "STP");
+  assert.equal(metroEventLabel("Lakeville"), undefined);
 });
