@@ -5,12 +5,14 @@ import { CalendarDays, Check, ChevronLeft, ChevronRight, RotateCw } from "lucide
 import { centralDay, centralZone, headlineLookbackDays, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
 import { calendarSources, extraLinks, newsSources, patchLinks, type Topic } from "../lib/sources";
 import SocialFeed from "./social-feed";
+import Representatives, { representativesFragment } from "./representatives";
 
-type View = Topic | "events" | "social" | "sources";
+type View = Topic | "events" | "social" | "sources" | "representatives";
 const views: { id: View; label: string }[] = [
   { id: "local", label: "Local" }, { id: "events", label: "Events" },
   { id: "state", label: "Minnesota" },
-  { id: "civic", label: "Lakeville civic" }, { id: "outdoors", label: "Outdoors" },
+  { id: "civic", label: "Lakeville civic" }, { id: "representatives", label: "Representatives" },
+  { id: "outdoors", label: "Outdoors" },
   { id: "culture", label: "Arts & culture" }, { id: "social", label: "Bluesky" }, { id: "sources", label: "Sources" },
 ];
 const descriptions: Record<Topic, { title: string; copy: string }> = {
@@ -25,6 +27,7 @@ const checkedFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute
 const monthFormat = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const longDate = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 const readKey = "moening-news-read-v1";
+const isRepresentativesFragment = (hash: string) => hash === representativesFragment || hash.startsWith(representativesFragment + "-");
 const dateFromDay = (day: string) => new Date(day + "T12:00:00Z");
 const iso = (value: Date) => value.toISOString().slice(0, 10);
 const monthAt = (day: string, delta = 0) => {
@@ -146,13 +149,21 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
     } finally { if (!signal?.aborted) setLoading(false); }
   }, []);
   useEffect(() => {
+    const selectFromFragment = () => {
+      if (isRepresentativesFragment(window.location.hash)) setView("representatives");
+    };
+    window.addEventListener("hashchange", selectFromFragment);
     const storage = window.setTimeout(() => {
+      selectFromFragment();
       try {
         const values: unknown = JSON.parse(localStorage.getItem(readKey) ?? "[]");
         if (Array.isArray(values)) setRead(new Set(values.filter((item): item is string => typeof item === "string").slice(-1000)));
       } catch { /* Reading still works without storage. */ }
     }, 0);
-    return () => window.clearTimeout(storage);
+    return () => {
+      window.clearTimeout(storage);
+      window.removeEventListener("hashchange", selectFromFragment);
+    };
   }, []);
   const toggle = (id: string) => {
     const next = new Set(read);
@@ -160,7 +171,13 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
     setRead(next);
     try { localStorage.setItem(readKey, JSON.stringify([...next].slice(-1000))); } catch { /* Storage is optional. */ }
   };
-  const choose = (id: View) => { setView(id); setSource("all"); setLimit(20); };
+  const choose = (id: View) => {
+    if (id === "representatives" || isRepresentativesFragment(window.location.hash)) {
+      const suffix = id === "representatives" ? representativesFragment : "";
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + suffix);
+    }
+    setView(id); setSource("all"); setLimit(20);
+  };
   const candidates = brief?.headlines.filter(item => item.topics.some(topic => topic === view)) ?? [];
   const choices = [...new Set(candidates.map(item => item.source))].sort();
   const matching = candidates.filter(item => source === "all" || item.source === source);
@@ -168,14 +185,14 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   const visible = matching.filter(item => showRead || !read.has(item.id));
   const today = centralDay(brief ? new Date(brief.checkedAt) : new Date());
   const unavailable = brief?.sources.filter(item => item.state !== "live").length ?? 0;
-  const headlineView = view !== "events" && view !== "social" && view !== "sources" ? descriptions[view] : undefined;
+  const headlineView = view !== "events" && view !== "social" && view !== "sources" && view !== "representatives" ? descriptions[view] : undefined;
   return <>
     <a href="#content" className="skip-link">Skip to content</a>
     <header>
       <div className="wrap masthead">
         <img className="masthead-mark" src="/favicon.svg" width={56} height={56} alt="" />
         <div className="identity"><p className="eyebrow">Your local signal</p><h1>Channel 42</h1></div>
-        <div className="masthead-actions">{view !== "social" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh headlines and events"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
+        <div className="masthead-actions">{view !== "social" && view !== "representatives" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh headlines and events"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
       </div>
       <nav className="wrap navigation" aria-label="Sections">
         {views.map(item => <button key={item.id} type="button" aria-current={view === item.id ? "page" : undefined} onClick={() => choose(item.id)}>
@@ -184,7 +201,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
       </nav>
     </header>
     <main className="wrap" id="content">
-      {view !== "social" && <div className="status-bar" role="status">
+      {view !== "social" && view !== "representatives" && <div className="status-bar" role="status">
         {loading ? "Checking feeds…" : failed ? "Couldn’t refresh the feeds. Use Refresh to try again." : brief ? `Checked at ${checkedFormat.format(new Date(brief.checkedAt))} Central` : ""}
         {!loading && unavailable > 0 && <button className="text-button" type="button" onClick={() => choose("sources")}>{unavailable} {unavailable === 1 ? "source needs" : "sources need"} a retry</button>}
       </div>}
@@ -202,6 +219,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
       </>}
       {view === "events" && <Calendar events={brief?.events ?? []} today={today} />}
       {view === "social" && <SocialFeed />}
+      {view === "representatives" && <Representatives />}
       {view === "sources" && <SourceDirectory brief={brief} />}
     </main>
     <footer className="wrap">Read history stays on this device. No account or analytics.</footer>
