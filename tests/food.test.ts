@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { collectFood, foodLookbackDays, parseFoodReports, type FoodEntry } from "../lib/food.ts";
+import { collectFood, foodLookbackDays, parseFoodReports, restaurantMapHref, type FoodEntry } from "../lib/food.ts";
 import { foodRoster } from "../lib/food-roster.ts";
 
 const now = new Date("2026-12-09T22:00:00Z");
@@ -83,4 +83,22 @@ test("KYMN restaurant reports require Northfield and a dining venue in the headl
     title: "A new Northfield Mexican restaurant is now open", city: "Northfield", cuisine: "Mexican", kind: "opened",
     day: "2026-12-08", dateBasis: "reported", source: "KYMN Radio", href: "https://kymnradio.net/2026/12/08/new-cafe/",
   }]);
+});
+
+
+test("restaurant pins open exact public locations in Google Maps without an origin", () => {
+  const address = "8090 Old Carriage Ct, Suite C, Shakopee, MN 55379";
+  const url = new URL(restaurantMapHref(` ${address} `)!);
+  assert.equal(url.origin + url.pathname, "https://www.google.com/maps/search/");
+  assert.deepEqual([...url.searchParams], [["api", "1"], ["query", address]]);
+  assert.equal(restaurantMapHref(), undefined);
+  assert.equal(restaurantMapHref(" "), undefined);
+});
+
+test("curated restaurants have addresses for their listed branches", () => {
+  for (const row of foodRoster) {
+    assert.ok(row.address?.includes(`${row.city}, MN`), row.title);
+  }
+  const northfield = foodRoster.find(row => row.title === "B&L Pizza");
+  assert.equal(northfield?.address, "514 Division St S, Northfield, MN");
 });
