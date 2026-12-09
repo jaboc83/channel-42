@@ -9,16 +9,18 @@ const entry = (title: string, day: string, options: Partial<FoodEntry> = {}): Fo
   href: `https://example.com/${encodeURIComponent(title)}`, ...options,
 });
 
-test("Food includes 30 Central calendar days, sorts newest first, and never promotes plans", () => {
-  assert.equal(foodLookbackDays, 30);
-  const before = entry("Before window", "2026-11-09");
-  const included = entry("At cutoff", "2026-11-10");
+test("Food includes 60 Central calendar days, sorts newest first, and never promotes plans", () => {
+  assert.equal(foodLookbackDays, 60);
+  const before = entry("Before window", "2026-10-10");
+  const included = entry("At cutoff", "2026-10-11");
   const today = entry("Today", "2026-12-09");
   const future = entry("Unverified tomorrow", "2026-12-10");
   const plan = entry("Tomorrow", "2026-12-10", { kind: "planned", dateBasis: "planned" });
+  const lastPlan = entry("Last planned day", "2027-01-08", { kind: "planned", dateBasis: "planned" });
+  const distantPlan = entry("Outside planned window", "2027-01-09", { kind: "planned", dateBasis: "planned" });
   const yesterday = entry("Was planned", "2026-12-08", { kind: "planned", dateBasis: "planned" });
   const review = entry("Review", "2026-11-13", { kind: "review", dateBasis: "published" });
-  assert.deepEqual(collectFood([included, before, future, plan, yesterday, today, review], [], now), [plan, today, review, included]);
+  assert.deepEqual(collectFood([included, before, future, plan, lastPlan, distantPlan, yesterday, today, review], [], now), [lastPlan, plan, today, review, included]);
   const expired = collectFood([plan], [], new Date("2026-12-11T13:00:00Z"));
   assert.deepEqual(expired, []);
 });
@@ -36,7 +38,7 @@ test("food reports reject future announcements, temporary closings, sponsored re
     <description>${description}</description><category>${city}</category><category>Food &amp; drink</category>
     <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate></item>`;
   const reports = parseFoodReports(`<rss><channel>${[
-    item("A new café is now open", "Local café.", 1),
+    item("A new Korean restaurant is now open", "Local café.", 1),
     item("We tried the new café", "A firsthand visit.", 2, "Eagan"),
     item("Local restaurant has closed", "Its owner confirms it closed permanently.", 3, "Burnsville"),
     item("New café aims to open in December", "Opening soon.", 4),
@@ -46,6 +48,7 @@ test("food reports reject future announcements, temporary closings, sponsored re
     item("The new bookstore is now open", "Browse new fiction.", 8),
     item("The local café opened in 1996", "Meet the original owners.", 9),
   ].join("")}</channel></rss>`, "South Metro Scoop");
+  assert.deepEqual(reports.map(row => row.cuisine), ["Korean", undefined, undefined]);
   assert.deepEqual(reports.map(({ city, kind, day, dateBasis, href }) => [city, kind, day, dateBasis, href]), [
     ["Lakeville", "opened", "2026-12-08", "reported", "https://www.southmetroscoop.com/blog/1"],
     ["Eagan", "review", "2026-12-08", "published", "https://www.southmetroscoop.com/blog/2"],
@@ -59,6 +62,6 @@ test("editorial records have valid dates, public sources and appropriate date la
     assert.equal(new URL(row.href).protocol, "https:");
     assert.match(row.day, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(basis[row.kind].includes(row.dateBasis));
-    assert.ok(row.city && row.title && row.source);
+    assert.ok(row.city && row.title && row.source && row.cuisine?.trim());
   }
 });

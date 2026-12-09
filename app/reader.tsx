@@ -3,32 +3,30 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
 import { centralDay, centralZone, headlineLookbackDays, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
-import { calendarSources, extraLinks, metroEventLabel, newsSources, patchLinks, type Topic } from "../lib/sources";
+import { metroEventLabel } from "../lib/sources";
+import { defaultLocalTopics, localTopicFor, localTopicLabels, localTopicOrder, readLocalTopicPrefs, type LocalTopic, type LocalTopics } from "../lib/local-topics";
 import { foodFragment } from "../lib/food";
 import FoodView from "./food-view";
+import SourceDirectoryDialog from "./source-directory-dialog";
 import SocialFeed from "./social-feed";
 import Representatives, { representativesFragment } from "./representatives";
 
-type View = Topic | "food" | "events" | "social" | "sources" | "representatives";
+type View = "local" | "food" | "events" | "state" | "social" | "representatives";
 const views: { id: View; label: string }[] = [
   { id: "local", label: "Local" }, { id: "food", label: "Food" }, { id: "events", label: "Events" },
-  { id: "state", label: "Minnesota" },
-  { id: "civic", label: "Lakeville civic" }, { id: "representatives", label: "Representatives" },
-  { id: "outdoors", label: "Outdoors" },
-  { id: "culture", label: "Arts & culture" }, { id: "social", label: "Bluesky" }, { id: "sources", label: "Sources" },
+  { id: "state", label: "Minnesota" }, { id: "representatives", label: "Representatives" },
+  { id: "social", label: "Bluesky" },
 ];
-const descriptions: Record<Topic, { title: string; copy: string }> = {
-  local: { title: "Lakeville & nearby", copy: "Lakeville civic news, plus events and restaurant or shop openings and closings around the south metro." },
-  state: { title: "Across Minnesota", copy: "MinnPost reporting on state government and Greater Minnesota, separate from the south-metro headlines." },
-  civic: { title: "Lakeville civic news", copy: "City decisions, development, public services and local government in Lakeville." },
-  outdoors: { title: "Outdoors & conservation", copy: "Minnesota parks, habitats, wildlife and the stories behind them." },
-  culture: { title: "Arts & culture", copy: "Community life and creative work around the Twin Cities." },
+const descriptions = {
+  local: { title: "Lakeville & nearby", copy: "Lakeville and south-metro news, with filters for civic news, outdoors, and arts and culture." },
+  state: { title: "Across Minnesota", copy: "MinnPost and MPR News reporting on Minnesota, separate from the local brief." },
 };
 const headlineDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: centralZone });
 const checkedFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: centralZone });
 const monthFormat = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const longDate = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 const readKey = "moening-news-read-v1";
+const localTopicKey = "channel-42-local-topics-v1";
 const isRepresentativesFragment = (hash: string) => hash === representativesFragment || hash.startsWith(representativesFragment + "-");
 const dateFromDay = (day: string) => new Date(day + "T12:00:00Z");
 const iso = (value: Date) => value.toISOString().slice(0, 10);
@@ -40,10 +38,10 @@ const monthAt = (day: string, delta = 0) => {
 function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
   return <a href={href} target="_blank" rel="noreferrer">{children}</a>;
 }
-function Story({ headline, isRead, toggle }: { headline: Headline; isRead: boolean; toggle: () => void }) {
+function Story({ headline, isRead, toggle, category }: { headline: Headline; isRead: boolean; toggle: () => void; category?: LocalTopic }) {
   return <article className={isRead ? "story is-read" : "story"}>
     <div className="story-copy">
-      <p className="source-line"><span>{headline.source}</span><span className="dot-separator" aria-hidden="true" />{headline.area}</p>
+      <p className="source-line"><span>{headline.source}</span><span className="dot-separator" aria-hidden="true" />{headline.area}{category && <span className="headline-topic">{localTopicLabels[category]}</span>}</p>
       <h3><ExternalLink href={headline.url}>{headline.title}</ExternalLink></h3>
       <time dateTime={headline.date}>{headlineDate.format(new Date(headline.date))}</time>
     </div>
@@ -112,27 +110,10 @@ function Calendar({ events, today }: { events: CalendarEvent[]; today: string })
         })}
       </div>
     </div>
-    <p className="calendar-links"><ExternalLink href="https://www.lakevillemn.gov/Calendar.aspx">Lakeville city calendar</ExternalLink> <span aria-hidden="true">·</span> <ExternalLink href="https://dakotacountymn.gov/parks/programs-events">Dakota County Parks programs</ExternalLink></p>
     <div className="agenda-title"><h3>{day ? longDate.format(dateFromDay(day)) : "Upcoming this month"}</h3>{day && <button className="text-button" type="button" onClick={() => setDay("")}>Show whole month</button>}</div>
     {!agenda.length ? <p className="empty">No events from these sources for this selection.</p> : <EventList events={agenda} />}
   </>;
 }
-function SourceDirectory({ brief }: { brief?: Brief }) {
-  return <div>
-    <div className="section-title"><div><p className="eyebrow">Go to the source</p><h2>Source directory</h2><p>Headlines and event titles link to original publications and calendars.</p></div></div>
-    <section className="directory"><h3>Local Patch editions</h3><p>Direct links to Patch’s news and event pages. Patch stories aren’t copied into this feed.</p>
-      <ul>{patchLinks.map(source => <li key={source.name}><ExternalLink href={source.url}>{source.name}</ExternalLink><ExternalLink href={source.calendar}>Calendar</ExternalLink></li>)}</ul>
-    </section>
-    <section className="directory"><h3>Headline & calendar sources</h3>
-      <ul>{[...newsSources, ...calendarSources].map(source => {
-        const state = brief?.sources.find(item => item.id === source.id)?.state;
-        return <li key={source.id}><ExternalLink href={source.homepage}>{source.name}</ExternalLink><span>{state === "live" ? "Connected" : state === "cached" ? "Showing cached data" : state === "unavailable" ? "Temporarily unavailable" : source.area}</span></li>;
-      })}</ul>
-    </section>
-    <section className="directory"><h3>More local calendars & updates</h3><ul>{extraLinks.map(source => <li key={source.name}><ExternalLink href={source.url}>{source.name}</ExternalLink></li>)}</ul></section>
-  </div>;
-}
-
 export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   const [view, setView] = useState<View>("local");
   const [brief, setBrief] = useState<Brief>(initialBrief);
@@ -141,6 +122,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   const [showRead, setShowRead] = useState(false);
   const [read, setRead] = useState<Set<string>>(() => new Set());
   const [source, setSource] = useState("all");
+  const [localTopics, setLocalTopics] = useState<LocalTopics>(defaultLocalTopics);
   const [limit, setLimit] = useState(20);
 
   const loadBrief = useCallback(async (signal?: AbortSignal) => {
@@ -169,6 +151,10 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         const values: unknown = JSON.parse(localStorage.getItem(readKey) ?? "[]");
         if (Array.isArray(values)) setRead(new Set(values.filter((item): item is string => typeof item === "string").slice(-1000)));
       } catch { /* Reading still works without storage. */ }
+      try {
+        const saved: unknown = JSON.parse(localStorage.getItem(localTopicKey) ?? "null");
+        setLocalTopics(readLocalTopicPrefs(saved));
+      } catch { /* Filtering still works without storage. */ }
     }, 0);
     return () => {
       window.clearTimeout(storage);
@@ -188,14 +174,27 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
     }
     setView(id); setSource("all"); setLimit(20);
   };
-  const candidates = brief?.headlines.filter(item => item.topics.some(topic => topic === view)) ?? [];
+  const changeLocalTopic = (topic: LocalTopic, shown: boolean) => {
+    const next = { ...localTopics, [topic]: shown };
+    setLocalTopics(next);
+    setSource("all");
+    setLimit(20);
+    try { localStorage.setItem(localTopicKey, JSON.stringify(next)); } catch { /* Storage is optional. */ }
+  };
+  const candidates = brief?.headlines.filter(item => {
+    if (view === "state") return item.topics.includes("state");
+    if (view !== "local") return false;
+    const category = localTopicFor(item.topics);
+    return category !== undefined && localTopics[category];
+  }) ?? [];
   const choices = [...new Set(candidates.map(item => item.source))].sort();
-  const matching = candidates.filter(item => source === "all" || item.source === source);
+  const chosenSource = choices.includes(source) ? source : "all";
+  const matching = candidates.filter(item => chosenSource === "all" || item.source === chosenSource);
   const hidden = matching.filter(item => read.has(item.id)).length;
   const visible = matching.filter(item => showRead || !read.has(item.id));
   const today = centralDay(brief ? new Date(brief.checkedAt) : new Date());
   const unavailable = brief?.sources.filter(item => item.state !== "live").length ?? 0;
-  const headlineView = view !== "food" && view !== "events" && view !== "social" && view !== "sources" && view !== "representatives" ? descriptions[view] : undefined;
+  const headlineView = view === "local" || view === "state" ? descriptions[view] : undefined;
   return <>
     <a href="#content" className="skip-link">Skip to content</a>
     <header>
@@ -213,26 +212,34 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
     <main className="wrap" id="content">
       {view !== "social" && view !== "representatives" && <div className="status-bar" role="status">
         {loading ? "Checking feeds…" : failed ? "Couldn’t refresh the feeds. Use Refresh to try again." : brief ? `Checked at ${checkedFormat.format(new Date(brief.checkedAt))} Central` : ""}
-        {!loading && unavailable > 0 && <button className="text-button" type="button" onClick={() => choose("sources")}>{unavailable} {unavailable === 1 ? "source needs" : "sources need"} a retry</button>}
+        {!loading && unavailable > 0 && <span>{unavailable} {unavailable === 1 ? "source needs" : "sources need"} a retry</span>}
       </div>}
       {headlineView && <>
         <div className="section-title"><div><p className="eyebrow">{view === "state" ? "Statewide news" : "The local brief"}</p><h2>{headlineView.title}</h2><p>{headlineView.copy}</p></div>
-          {choices.length > 1 && <label className="select-label">Source<select value={source} onChange={event => { setSource(event.target.value); setLimit(20); }}><option value="all">All sources</option>{choices.map(choice => <option key={choice}>{choice}</option>)}</select></label>}
+          {choices.length > 1 && <label className="select-label">Source<select value={chosenSource} onChange={event => { setSource(event.target.value); setLimit(20); }}><option value="all">All sources</option>{choices.map(choice => <option key={choice}>{choice}</option>)}</select></label>}
         </div>
+        {view === "local" && <fieldset className="local-topic-filters">
+          <legend>Show topics</legend>
+          {localTopicOrder.map(topic => <label key={topic}>
+            <input type="checkbox" checked={localTopics[topic]} onChange={event => changeLocalTopic(topic, event.target.checked)} />
+            {localTopicLabels[topic]}
+          </label>)}
+        </fieldset>}
         <div className="story-toolbar"><span>{brief ? `${visible.length} ${visible.length === 1 ? "headline" : "headlines"} · past ${headlineLookbackDays} days` : "Headlines"}</span>
           <label><input type="checkbox" checked={showRead} onChange={event => setShowRead(event.target.checked)} /> Show read{hidden ? ` (${hidden})` : ""}</label>
         </div>
-        {!visible.length && <p className="empty">{loading && !brief ? "Loading headlines…" : failed && !brief ? "No feed data loaded yet." : hidden ? "You’re caught up here." : "No recent headlines in this view."}</p>}
-        <div className="story-list">{visible.slice(0, limit).map(headline => <Story key={headline.id} headline={headline} isRead={read.has(headline.id)} toggle={() => toggle(headline.id)} />)}</div>
+        {!visible.length && <p className="empty">{loading && !brief ? "Loading headlines…" : failed && !brief ? "No feed data loaded yet." : view === "local" && !localTopicOrder.some(topic => localTopics[topic]) ? "Turn on a topic to see headlines." : hidden ? "You’re caught up here." : "No recent headlines in this view."}</p>}
+        <div className="story-list">{visible.slice(0, limit).map(headline => <Story key={headline.id} headline={headline} isRead={read.has(headline.id)} category={view === "local" ? localTopicFor(headline.topics) : undefined} toggle={() => toggle(headline.id)} />)}</div>
         {visible.length > limit && <button type="button" className="show-more" onClick={() => setLimit(limit + 20)}>Show more headlines</button>}
-        {view === "local" && <aside className="patch-strip"><h3>Local Patch editions</h3><p>{patchLinks.slice(0, 4).map(item => <ExternalLink key={item.url} href={item.url}>{item.name}</ExternalLink>)}</p></aside>}
       </>}
       {view === "food" && <FoodView entries={brief?.food ?? []} />}
       {view === "events" && <Calendar events={brief?.events ?? []} today={today} />}
       {view === "social" && <SocialFeed />}
       {view === "representatives" && <Representatives />}
-      {view === "sources" && <SourceDirectory brief={brief} />}
     </main>
-    <footer className="wrap">Read history stays on this device. No account or analytics.</footer>
+    <footer className="wrap site-footer">
+      <span>Reading preferences stay on this device. No account or analytics.</span>
+      <SourceDirectoryDialog brief={brief} />
+    </footer>
   </>;
 }

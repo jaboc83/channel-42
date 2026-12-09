@@ -1,11 +1,13 @@
 import { centralDay, tag, textOnly } from "./feed-model.ts";
 
-export const foodLookbackDays = 30;
+export const foodLookbackDays = 60;
+const foodLookaheadDays = 30;
 export const foodFragment = "#food";
 
 export type FoodEntry = {
   title: string;
   city: string;
+  cuisine?: string;
   kind: "opened" | "closed" | "planned" | "review";
   day: string;
   dateBasis: "actual" | "reported" | "planned" | "published";
@@ -24,6 +26,26 @@ const closing = /\b(?:permanently closed|closed for good|has closed|shut (?:its 
 const review = /\b(?:restaurant review|(?:we|i) (?:tried|ate at|tasted|dined at)|dining review)\b/i;
 const uncertain = /\b(?:if all goes|plans? to|plan for|set to|aims? to|aiming to|looking to|coming soon|will open|will close|not yet open|has not opened|poised to|could (?:open|close)|due to open|temporarily|temporary closure|closed (?:today|this week|for remodel|for renovations)|reopen(?:s|ed|ing)?)\b/i;
 const roundup = /\b(?:guide|ranked|roundup|readers? (?:choose|vote)|(?:best|favorite|top) (?:new )?restaurants|sponsored|advertorial)\b/i;
+
+// A linked report only gets a cuisine label when the headline names one plainly.
+const cuisineTerms: ReadonlyArray<[string, RegExp]> = [
+  ["Cajun", /\bCajun (?:seafood|restaurant|food|cuisine|eatery|spot)\b/i],
+  ["Tex-Mex", /\bTex[- ]Mex\b/i],
+  ["Mexican", /\bMexican (?:restaurant|food|cuisine|eatery|spot)\b/i],
+  ["Italian-American", /\bItalian[- ]American (?:restaurant|food|cuisine|eatery|spot)\b/i],
+  ["Italian", /\bItalian (?:restaurant|food|cuisine|eatery|spot)\b/i],
+  ["Korean", /\bKorean (?:restaurant|food|cuisine|eatery|spot)\b/i],
+  ["Japanese", /\bJapanese (?:restaurant|food|cuisine|eatery|spot)\b/i],
+  ["Thai", /\bThai (?:restaurant|food|cuisine|eatery|spot)\b/i],
+  ["Vietnamese", /\bVietnamese (?:restaurant|food|cuisine|eatery|spot)\b/i],
+  ["Indian", /\bIndian (?:restaurant|food|cuisine|eatery|spot)\b/i],
+  ["Mediterranean", /\bMediterranean (?:restaurant|food|cuisine|eatery|spot)\b/i],
+];
+
+function reportedCuisine(title: string): string | undefined {
+  const matches = cuisineTerms.filter(([, pattern]) => pattern.test(title));
+  return matches.length === 1 ? matches[0][0] : undefined;
+}
 
 function metroCity(categories: string[]) {
   const cities = southMetroCities.filter(city => categories.some(category => category.toLowerCase() === city.toLowerCase()));
@@ -57,7 +79,8 @@ export function parseFoodReports(body: string, source: string): FoodEntry[] {
       : closing.test(title) && !uncertain.test(summary) ? "closed"
       : opening.test(title) && !uncertain.test(summary) ? "opened" : undefined;
     if (!kind) continue;
-    items.push({ title, city, kind, day: centralDay(date), dateBasis: kind === "review" ? "published" : "reported", source, href });
+    const cuisine = reportedCuisine(title);
+    items.push({ title, city, ...(cuisine ? { cuisine } : {}), kind, day: centralDay(date), dateBasis: kind === "review" ? "published" : "reported", source, href });
   }
   return items;
 }
@@ -71,7 +94,7 @@ function dayShift(day: string, offset: number) {
 export function collectFood(curated: readonly FoodEntry[], reports: readonly FoodEntry[], now: Date): FoodEntry[] {
   const today = centralDay(now);
   const start = dayShift(today, 1 - foodLookbackDays);
-  const future = dayShift(today, foodLookbackDays);
+  const future = dayShift(today, foodLookaheadDays);
   const curatedLinks = new Set(curated.map(({ href }) => href));
   const seen = new Set<string>();
   return [...curated, ...reports.filter(row => !curatedLinks.has(row.href))]
