@@ -1,5 +1,7 @@
 import { metroEventLabel, type EventSource, type NewsSource, type Topic } from "./sources.ts";
 
+import type { FoodEntry } from "./food.ts";
+
 export type Headline = {
   id: string; title: string; url: string; date: string;
   source: string; area: string; topics: Topic[];
@@ -9,7 +11,7 @@ export type CalendarEvent = {
   area: string; source: string; venue?: string; kind: "library" | "civic" | "community";
 };
 export type FeedStatus = { id: string; name: string; homepage: string; state: "live" | "cached" | "unavailable"; count: number };
-export type Brief = { checkedAt: string; headlines: Headline[]; events: CalendarEvent[]; sources: FeedStatus[] };
+export type Brief = { checkedAt: string; headlines: Headline[]; events: CalendarEvent[]; sources: FeedStatus[]; food: FoodEntry[] };
 
 const entities: Record<string, string> = {
   amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”", hellip: "…",

@@ -4,12 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
 import { centralDay, centralZone, headlineLookbackDays, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
 import { calendarSources, extraLinks, metroEventLabel, newsSources, patchLinks, type Topic } from "../lib/sources";
+import { foodFragment } from "../lib/food";
+import FoodView from "./food-view";
 import SocialFeed from "./social-feed";
 import Representatives, { representativesFragment } from "./representatives";
 
-type View = Topic | "events" | "social" | "sources" | "representatives";
+type View = Topic | "food" | "events" | "social" | "sources" | "representatives";
 const views: { id: View; label: string }[] = [
-  { id: "local", label: "Local" }, { id: "events", label: "Events" },
+  { id: "local", label: "Local" }, { id: "food", label: "Food" }, { id: "events", label: "Events" },
   { id: "state", label: "Minnesota" },
   { id: "civic", label: "Lakeville civic" }, { id: "representatives", label: "Representatives" },
   { id: "outdoors", label: "Outdoors" },
@@ -156,7 +158,9 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   }, []);
   useEffect(() => {
     const selectFromFragment = () => {
-      if (isRepresentativesFragment(window.location.hash)) setView("representatives");
+      const hash = window.location.hash;
+      if (isRepresentativesFragment(hash)) setView("representatives");
+      else if (hash === foodFragment) setView("food");
     };
     window.addEventListener("hashchange", selectFromFragment);
     const storage = window.setTimeout(() => {
@@ -178,8 +182,8 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
     try { localStorage.setItem(readKey, JSON.stringify([...next].slice(-1000))); } catch { /* Storage is optional. */ }
   };
   const choose = (id: View) => {
-    if (id === "representatives" || isRepresentativesFragment(window.location.hash)) {
-      const suffix = id === "representatives" ? representativesFragment : "";
+    if (id === "food" || id === "representatives" || window.location.hash === foodFragment || isRepresentativesFragment(window.location.hash)) {
+      const suffix = id === "representatives" ? representativesFragment : id === "food" ? foodFragment : "";
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + suffix);
     }
     setView(id); setSource("all"); setLimit(20);
@@ -191,14 +195,14 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   const visible = matching.filter(item => showRead || !read.has(item.id));
   const today = centralDay(brief ? new Date(brief.checkedAt) : new Date());
   const unavailable = brief?.sources.filter(item => item.state !== "live").length ?? 0;
-  const headlineView = view !== "events" && view !== "social" && view !== "sources" && view !== "representatives" ? descriptions[view] : undefined;
+  const headlineView = view !== "food" && view !== "events" && view !== "social" && view !== "sources" && view !== "representatives" ? descriptions[view] : undefined;
   return <>
     <a href="#content" className="skip-link">Skip to content</a>
     <header>
       <div className="wrap masthead">
         <img className="masthead-mark" src="/favicon.svg" width={56} height={56} alt="" />
         <div className="identity"><p className="eyebrow">Your local signal</p><h1>Channel 42</h1></div>
-        <div className="masthead-actions">{view !== "social" && view !== "representatives" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh headlines and events"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
+        <div className="masthead-actions">{view !== "social" && view !== "representatives" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh feeds"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
       </div>
       <nav className="wrap navigation" aria-label="Sections">
         {views.map(item => <button key={item.id} type="button" aria-current={view === item.id ? "page" : undefined} onClick={() => choose(item.id)}>
@@ -223,6 +227,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         {visible.length > limit && <button type="button" className="show-more" onClick={() => setLimit(limit + 20)}>Show more headlines</button>}
         {view === "local" && <aside className="patch-strip"><h3>Local Patch editions</h3><p>{patchLinks.slice(0, 4).map(item => <ExternalLink key={item.url} href={item.url}>{item.name}</ExternalLink>)}</p></aside>}
       </>}
+      {view === "food" && <FoodView entries={brief?.food ?? []} />}
       {view === "events" && <Calendar events={brief?.events ?? []} today={today} />}
       {view === "social" && <SocialFeed />}
       {view === "representatives" && <Representatives />}
