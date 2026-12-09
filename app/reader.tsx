@@ -67,9 +67,9 @@ function EventList({ events }: { events: CalendarEvent[] }) {
       <strong className="event-time">{event.time ?? "See details"}</strong>
       <div><div className="event-heading">
         <h4><ExternalLink href={event.url}>{event.title}</ExternalLink></h4>
-        {metroLabel && <span className="event-metro-tag" title={event.area} aria-label={event.area}>{metroLabel}</span>}
-        {event.kind === "opening" && <span className="event-metro-tag">Planned opening</span>}
-        {event.kind === "market" && <span className="event-metro-tag">Farmers market</span>}
+        {metroLabel && <span className="event-tag" data-tag={metroLabel} title={event.area} aria-label={event.area}>{metroLabel}</span>}
+        {event.kind === "opening" && <span className="event-tag" data-tag="opening">Planned opening</span>}
+        {event.kind === "market" && <span className="event-tag" data-tag="market">Farmers market</span>}
       </div>
       <p>{event.venue || event.area} <span aria-hidden="true">·</span> {event.source}</p></div>
     </article>;
