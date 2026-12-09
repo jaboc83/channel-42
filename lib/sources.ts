@@ -1,4 +1,4 @@
-export type Topic = "local" | "civic" | "outdoors" | "culture";
+export type Topic = "local" | "state" | "civic" | "outdoors" | "culture";
 export type NewsSource = {
   id: string; name: string; area: string; url: string; homepage: string;
   topics: Topic[]; format?: "dnr";
@@ -15,6 +15,8 @@ export const newsSources: NewsSource[] = [
   { id: "burnsville", name: "City of Burnsville", area: "Burnsville", url: "https://www.burnsvillemn.gov/RSSFeed.aspx?ModID=1", homepage: "https://burnsvillemn.gov/CivicAlerts.aspx", topics: ["local", "civic"] },
   { id: "rosemount", name: "City of Rosemount", area: "Rosemount", url: "https://www.rosemountmn.gov/RSSFeed.aspx?ModID=1", homepage: "https://www.rosemountmn.gov/CivicAlerts.aspx", topics: ["local", "civic"] },
   { id: "mendota", name: "City of Mendota Heights", area: "Mendota Heights", url: "https://www.mendotaheightsmn.gov/RSSFeed.aspx?ModID=1", homepage: "https://mendotaheightsmn.gov/CivicAlerts.aspx", topics: ["local", "civic"] },
+  { id: "minnpost-state", name: "MinnPost · State Government", area: "Minnesota", url: "https://www.minnpost.com/state-government/feed/", homepage: "https://www.minnpost.com/state-government/", topics: ["state"] },
+  { id: "minnpost-greater", name: "MinnPost · Greater Minnesota", area: "Greater Minnesota", url: "https://www.minnpost.com/greater-minnesota/feed/", homepage: "https://www.minnpost.com/greater-minnesota/", topics: ["state"] },
   { id: "mn-dnr", name: "Minnesota DNR", area: "Minnesota", url: "https://www.dnr.state.mn.us/news/index.html", homepage: "https://www.dnr.state.mn.us/news/index.html", topics: ["outdoors"], format: "dnr" },
   { id: "racket", name: "Racket", area: "Twin Cities", url: "https://racketmn.com/feed", homepage: "https://racketmn.com/", topics: ["culture"] },
 ];

@@ -8,11 +8,13 @@ import { calendarSources, extraLinks, newsSources, patchLinks, type Topic } from
 type View = Topic | "events" | "sources";
 const views: { id: View; label: string }[] = [
   { id: "local", label: "Local" }, { id: "events", label: "Events" },
+  { id: "state", label: "Minnesota" },
   { id: "civic", label: "Civic & development" }, { id: "outdoors", label: "Outdoors" },
   { id: "culture", label: "Arts & culture" }, { id: "sources", label: "Sources" },
 ];
 const descriptions: Record<Topic, { title: string; copy: string }> = {
   local: { title: "Around the south metro", copy: "Headlines from Dakota County and nearby communities." },
+  state: { title: "Across Minnesota", copy: "MinnPost reporting on state government and Greater Minnesota, separate from the south-metro headlines." },
   civic: { title: "Civic & development", copy: "City decisions, development, public services and local government." },
   outdoors: { title: "Outdoors & conservation", copy: "Minnesota parks, habitats, wildlife and the stories behind them." },
   culture: { title: "Arts & culture", copy: "Community life and creative work around the Twin Cities." },
@@ -185,7 +187,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         {!loading && unavailable > 0 && <button className="text-button" type="button" onClick={() => choose("sources")}>{unavailable} {unavailable === 1 ? "source needs" : "sources need"} a retry</button>}
       </div>
       {headlineView && <>
-        <div className="section-title"><div><p className="eyebrow">The local brief</p><h2>{headlineView.title}</h2><p>{headlineView.copy}</p></div>
+        <div className="section-title"><div><p className="eyebrow">{view === "state" ? "Statewide news" : "The local brief"}</p><h2>{headlineView.title}</h2><p>{headlineView.copy}</p></div>
           {choices.length > 1 && <label className="select-label">Source<select value={source} onChange={event => { setSource(event.target.value); setLimit(20); }}><option value="all">All sources</option>{choices.map(choice => <option key={choice}>{choice}</option>)}</select></label>}
         </div>
         <div className="story-toolbar"><span>{brief ? `${visible.length} ${visible.length === 1 ? "headline" : "headlines"}` : "Headlines"}</span>

@@ -32,3 +32,14 @@ test("library events convert UTC into Central dates and unfold iCal lines", () =
   assert.equal(event.title, "Library craft, for kids");
   assert.equal(centralDay(new Date("2026-07-10T03:00:00Z")), "2026-07-09");
 });
+
+test("MinnPost's state and Greater Minnesota stories stay off the local front page", () => {
+  const sources = newsSources.filter((source) => source.id.startsWith("minnpost-"));
+  assert.equal(sources.length, 2);
+  for (const source of sources) {
+    const [story] = parseNews(`<rss><item><title>How the state budget affects parks and transit</title>
+      <link>https://www.minnpost.com/example</link><pubDate>Wed, 09 Dec 2026 20:00:00 GMT</pubDate>
+      </item></rss>`, source);
+    assert.deepEqual(story.topics, ["state"]);
+  }
+});
