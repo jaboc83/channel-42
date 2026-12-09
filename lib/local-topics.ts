@@ -1,7 +1,7 @@
 import type { Topic } from "./sources.ts";
 
 export const localTopicLabels = {
-  local: "Local news",
+  local: "Around town",
   civic: "Lakeville civic",
   outdoors: "Outdoors",
   culture: "Arts & culture",
