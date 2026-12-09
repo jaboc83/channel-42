@@ -176,14 +176,18 @@ export function clockMinutes(time?: string) {
   return m ? (Number(m[1]) % 12) * 60 + Number(m[2]) + (m[3].toUpperCase() === "PM" ? 720 : 0) : -1;
 }
 
+export const headlineLookbackDays = 7;
+
 export function combineHeadlines(items: Headline[], now: Date) {
+  const end = now.getTime();
+  const start = end - headlineLookbackDays * 86400000;
   const seen = new Set<string>();
   const newest = [...items].sort((a, b) => b.date.localeCompare(a.date));
   return newest.filter((item) => {
     const date = Date.parse(item.date);
     const words = item.title.toLowerCase().replace(/[\p{P}\p{S}]/gu, " ").replace(/\s+/g, " ").trim();
     const titleKey = `title:${words}`;
-    if (date < +now - 30 * 86400000 || date > +now + 3600000 || seen.has(item.id) || seen.has(titleKey)) return false;
+    if (!Number.isFinite(date) || date < start || date > end || seen.has(item.id) || seen.has(titleKey)) return false;
     seen.add(item.id);
     seen.add(titleKey);
     return true;

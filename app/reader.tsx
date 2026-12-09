@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
-import { centralDay, centralZone, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
+import { centralDay, centralZone, headlineLookbackDays, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
 import { calendarSources, extraLinks, newsSources, patchLinks, type Topic } from "../lib/sources";
 import SocialFeed from "./social-feed";
 
@@ -174,7 +174,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
     <header>
       <div className="wrap masthead">
         <img className="masthead-mark" src="/favicon.svg" width={56} height={56} alt="" />
-        <div className="identity"><p className="eyebrow">Local news &amp; events</p><h1>Channel 42</h1></div>
+        <div className="identity"><p className="eyebrow">Your local signal</p><h1>Channel 42</h1></div>
         <div className="masthead-actions">{view !== "social" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh headlines and events"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
       </div>
       <nav className="wrap navigation" aria-label="Sections">
@@ -192,7 +192,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         <div className="section-title"><div><p className="eyebrow">{view === "state" ? "Statewide news" : "The local brief"}</p><h2>{headlineView.title}</h2><p>{headlineView.copy}</p></div>
           {choices.length > 1 && <label className="select-label">Source<select value={source} onChange={event => { setSource(event.target.value); setLimit(20); }}><option value="all">All sources</option>{choices.map(choice => <option key={choice}>{choice}</option>)}</select></label>}
         </div>
-        <div className="story-toolbar"><span>{brief ? `${visible.length} ${visible.length === 1 ? "headline" : "headlines"}` : "Headlines"}</span>
+        <div className="story-toolbar"><span>{brief ? `${visible.length} ${visible.length === 1 ? "headline" : "headlines"} · past ${headlineLookbackDays} days` : "Headlines"}</span>
           <label><input type="checkbox" checked={showRead} onChange={event => setShowRead(event.target.checked)} /> Show read{hidden ? ` (${hidden})` : ""}</label>
         </div>
         {!visible.length && <p className="empty">{loading && !brief ? "Loading headlines…" : failed && !brief ? "No feed data loaded yet." : hidden ? "You’re caught up here." : "No recent headlines in this view."}</p>}
