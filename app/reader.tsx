@@ -260,10 +260,12 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         </div>
         {view === "local" && <fieldset className="local-topic-filters">
           <legend>Show topics</legend>
-          {localTopicOrder.map(topic => <label key={topic}>
-            <input type="checkbox" checked={localTopics[topic]} onChange={event => changeLocalTopic(topic, event.target.checked)} />
-            {localTopicLabels[topic]}
-          </label>)}
+          <div className="local-topic-grid">
+            {localTopicOrder.map(topic => <label key={topic}>
+              <input type="checkbox" checked={localTopics[topic]} onChange={event => changeLocalTopic(topic, event.target.checked)} />
+              <span>{localTopicLabels[topic]}</span>
+            </label>)}
+          </div>
         </fieldset>}
         <div className="story-toolbar"><span>{brief ? `${visible.length} ${visible.length === 1 ? "headline" : "headlines"} · past ${headlineLookbackDays} days` : "Headlines"}</span>
           <label><input type="checkbox" checked={showRead} onChange={event => setShowRead(event.target.checked)} /> Show read{hidden ? ` (${hidden})` : ""}</label>
