@@ -66,3 +66,13 @@ export function formatOfficeDate(value: string): string {
     ? month.format(new Date(`${value}-01T12:00:00Z`))
     : day.format(new Date(`${value}T12:00:00Z`));
 }
+
+export function groupOfficeTermSources(terms: Readonly<Record<string, OfficeTerm>> = officeTerms) {
+  const groups = new Map<string, string[]>();
+  for (const [name, term] of Object.entries(terms)) {
+    const names = groups.get(term.source) ?? [];
+    names.push(name);
+    groups.set(term.source, names);
+  }
+  return [...groups].map(([href, names]) => ({ href, names }));
+}

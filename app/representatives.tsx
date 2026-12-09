@@ -10,7 +10,7 @@ import {
 import { executiveCheckedAt, executiveDateLabel, executiveGroups, executiveSources } from "../lib/executive-roster";
 import { representativePortraits } from "../lib/representative-portraits";
 import RepresentativeRole from "./representative-role";
-import { formatOfficeDate, officeTerms } from "../lib/office-terms";
+import { formatOfficeDate, groupOfficeTermSources, officeTerms } from "../lib/office-terms";
 
 function Portrait({ name }: { name: string }) {
   const photo = representativePortraits[name];
@@ -37,7 +37,6 @@ function TermDates({ name }: { name: string }) {
       : <><strong>{term.inOfficeBy ? "In office by" : "Took office:"}</strong> {start}. No fixed end date.</>}
     </p>
     {term.kind === "elected" && term.note && <p>{term.note}</p>}
-    <a href={term.source} target="_blank" rel="noreferrer" aria-label={`Term source for ${name}`}>Term source</a>
   </div>;
 }
 
@@ -106,8 +105,13 @@ export default function Representatives() {
         </ul>
       </section>)}
     </section>
-    <details className="portrait-credits">
-      <summary>Portrait credits</summary>
+    <details className="portrait-credits" id="representatives-sources">
+      <summary>Term sources and portrait credits</summary>
+      <h4>Term sources</h4>
+      <ul>{groupOfficeTermSources().map(({ names, href }) => <li key={href}>
+        <OfficialLink link={{ label: names.join(", "), href }} />
+      </li>)}</ul>
+      <h4>Portrait credits</h4>
       <p>Portraits are stored on Channel 42. Initials appear where a reusable portrait wasn’t verified.</p>
       <ul>{Object.entries(representativePortraits).map(([name, photo]) => <li key={name}>
         <OfficialLink link={{ label: name, href: photo.source }} />: {photo.credit}. {photo.licenseUrl
