@@ -90,7 +90,7 @@ export default function Representatives() {
       <a href={`${representativesFragment}-executive`}>Federal executive</a>
       <a href={`${representativesFragment}-supreme-court`}>U.S. Supreme Court</a>
     </nav>
-    {representatives.map((group) => <RosterSection key={group.id} id={group.id} title={group.title} people={group.contacts} initiallyOpen={group.id !== "congress"}>
+    {representatives.map((group) => <RosterSection key={group.id} id={group.id} title={group.title} people={group.contacts}>
       <p>{group.description}</p>
       <ul className="representatives-links">
         {group.groupEmail && <li><a href={`mailto:${group.groupEmail}`}>Email the full council</a></li>}
