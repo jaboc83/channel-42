@@ -5,7 +5,11 @@ const dateLabels = { actual: "", reported: "Reported ", planned: "Targeting ", p
 
 function FoodGroup({ title, rows, empty, mark }: { title: string; rows: FoodEntry[]; empty: string; mark?: "opened" | "closed" }) {
   return <section className="food-group">
-    <h3>{mark && <span className={`food-group-mark food-group-mark-${mark}`} aria-hidden="true">{mark === "opened" ? "+" : "−"}</span>}{title}</h3>
+    <h3>{mark && <span className={`food-group-mark food-group-mark-${mark}`} aria-hidden="true">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+        <path d={mark === "opened" ? "M3 8h10M8 3v10" : "M3 8h10"} />
+      </svg>
+    </span>}{title}</h3>
     {rows.length ? <ul>{rows.map((item) => <li key={`${item.href}|${item.title}`}>
       <p className="food-city">{item.city} <span aria-hidden="true">·</span> {item.cuisine || "Cuisine not listed"}</p>
       <h4><a href={item.href} target="_blank" rel="noreferrer">{item.title}</a></h4>
