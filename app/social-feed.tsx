@@ -1,10 +1,56 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RotateCw } from "lucide-react";
-import { minnesotaTags, type SocialFeedData } from "../lib/bluesky";
+import { isLocalBlueskyImageSrc, maxBlueskyImageBytes } from "../lib/bluesky-images";
+import { minnesotaTags, type SocialFeedData, type SocialImage } from "../lib/bluesky";
 
 const timestamp = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+
+function SocialPhoto({ image, postHref }: { image: SocialImage; postHref: string }) {
+  const tile = useRef<HTMLAnchorElement>(null);
+  const [data, setData] = useState<string>();
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!isLocalBlueskyImageSrc(image.src)) { setFailed(true); return; }
+    const controller = new AbortController();
+    let fileReader: FileReader | undefined;
+    const load = async () => {
+      try {
+        const response = await fetch(image.src, {
+          credentials: "omit", referrerPolicy: "no-referrer", signal: controller.signal,
+        });
+        if (!response.ok || !/^image\/(jpeg|png|webp)$/.test(response.headers.get("Content-Type") ?? "")) throw Error();
+        const blob = await response.blob();
+        if (controller.signal.aborted) return;
+        if (blob.size > maxBlueskyImageBytes) throw Error();
+        fileReader = new FileReader();
+        fileReader.onload = () => {
+          if (!controller.signal.aborted && typeof fileReader?.result === "string") setData(fileReader.result);
+        };
+        fileReader.onerror = () => { if (!controller.signal.aborted) setFailed(true); };
+        fileReader.readAsDataURL(blob);
+      } catch { if (!controller.signal.aborted) setFailed(true); }
+    };
+    if (typeof IntersectionObserver === "undefined" || !tile.current) {
+      void load();
+      return () => { controller.abort(); fileReader?.abort(); };
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      void load();
+    }, { rootMargin: "200px" });
+    observer.observe(tile.current);
+    return () => { observer.disconnect(); controller.abort(); fileReader?.abort(); };
+  }, [image.src]);
+
+  return <a ref={tile} href={postHref} target="_blank" rel="noreferrer" aria-label={`Open on Bluesky: ${image.alt}`}>
+    {data && !failed ? <img src={data} alt={image.alt} decoding="async" onError={() => setFailed(true)} />
+      : <span>{failed ? "View photo on Bluesky" : "Loading photo…"}</span>}
+  </a>;
+}
 
 export default function SocialFeed() {
   const [data, setData] = useState<SocialFeedData>();
@@ -36,6 +82,9 @@ export default function SocialFeed() {
     <div className="story-list">{data?.posts.map((post) => <article className="story social-card" key={post.id}>
       <header><div><strong>{post.displayName}</strong> <span>@{post.handle}</span></div><span className="social-tag">#{post.tag}</span></header>
       <p className="post-text">{post.text}</p>
+      {Boolean(post.images?.length) && <div className={`social-photos${post.images?.length === 1 ? " social-photos-single" : ""}`}>
+        {post.images?.map((image) => <SocialPhoto key={image.src} image={image} postHref={post.href} />)}
+      </div>}
       <footer><time dateTime={post.published}>{timestamp.format(new Date(post.published))} CT</time> <span aria-hidden="true">·</span> <a href={post.href} target="_blank" rel="noreferrer">View on Bluesky</a></footer>
     </article>)}</div>
   </section>;
