@@ -4,6 +4,7 @@ import test from "node:test";
 import { executiveGroups, executiveSources } from "../lib/executive-roster.ts";
 import { representatives } from "../lib/representatives.ts";
 import { representativePortraits } from "../lib/representative-portraits.ts";
+import { describeRepresentativeRole } from "../lib/role-responsibilities.ts";
 
 test("the federal executive directory contains the two elected offices and 15 department heads, with no contacts", () => {
   assert.deepEqual(executiveGroups[0].officials.map(({ role }) => role), ["President", "Vice president"]);
@@ -35,4 +36,14 @@ test("portraits are local, attributed, and match active people in the directory"
     assert.ok(portrait.credit && portrait.license);
     if (portrait.license.startsWith("CC ")) assert.ok(portrait.licenseUrl);
   }
+});
+
+test("every listed office title has a concise responsibility description", () => {
+  const roles = [...representatives.flatMap(group => group.contacts), ...executiveGroups.flatMap(group => group.officials)].map(person => person.role);
+  for (const role of roles) {
+    const description = describeRepresentativeRole(role);
+    assert.ok(description, role);
+    assert.ok(description.length < 150, role);
+  }
+  assert.equal(describeRepresentativeRole("Acting Secretary of Labor"), describeRepresentativeRole("Secretary of Labor"));
 });

@@ -1,0 +1,41 @@
+const responsibilities: ReadonlyMap<string, string> = new Map([
+  ["Mayor", "Presides over City Council meetings and votes on city ordinances, budgets, and policies."],
+  ["Council member", "Votes on city ordinances, the budget, zoning, and policies for local services."],
+  ["Chair", "Leads school board meetings and helps the board carry out its work."],
+  ["Vice chair", "Supports the school board chair and leads meetings when the chair is absent."],
+  ["Treasurer", "Serves as the board’s financial officer and helps oversee the district’s finances."],
+  ["Board member", "Sets district policy, adopts the school budget, and oversees the superintendent as part of the board."],
+  ["County commissioner", "Sets county policy and budgets and oversees services such as roads, libraries, and public health."],
+  ["Minnesota House", "Represents a state House district, votes on Minnesota laws and the budget, and helps constituents with state agencies."],
+  ["Minnesota Senate", "Represents a state Senate district, votes on Minnesota laws and the budget, and helps constituents with state agencies."],
+  ["U.S. House", "Represents a congressional district, votes on federal laws and spending, and helps constituents with federal agencies."],
+  ["U.S. Senate", "Represents Minnesota statewide, votes on federal laws, and considers treaties and presidential nominations."],
+  ["President", "Leads the executive branch, carries out federal laws, and serves as commander in chief."],
+  ["Vice president", "Succeeds the president if needed, presides over the Senate, and can break Senate ties."],
+  ["Secretary of State", "Leads U.S. diplomacy, manages relations with other countries, and oversees embassies and consular services."],
+  ["Secretary of the Treasury", "Leads federal financial policy and oversees tax administration, public debt, and Treasury sanctions."],
+  ["Secretary of Defense", "Oversees the armed forces and leads national defense policy under the president."],
+  ["Attorney General", "Leads the Department of Justice, oversees federal law enforcement, and represents the United States in legal matters."],
+  ["Secretary of the Interior", "Oversees federal public lands, national parks, wildlife conservation, and the department’s work with Tribal Nations."],
+  ["Secretary of Agriculture", "Oversees federal agriculture, food assistance, forestry, and rural development programs."],
+  ["Secretary of Commerce", "Oversees federal work on economic development, business, the census, weather data, and standards."],
+  ["Secretary of Labor", "Oversees federal worker protections, labor statistics, job training, and employment programs."],
+  ["Secretary of Health and Human Services", "Oversees federal public health, health research, and programs including Medicare and Medicaid."],
+  ["Secretary of Housing and Urban Development", "Oversees federal housing assistance, community development, and fair housing enforcement."],
+  ["Secretary of Transportation", "Oversees federal transportation policy, infrastructure funding, and safety programs."],
+  ["Secretary of Energy", "Oversees federal energy policy, national laboratories, and nuclear security programs."],
+  ["Secretary of Education", "Oversees federal education programs, student aid, and enforcement of civil rights laws in education."],
+  ["Secretary of Veterans Affairs", "Oversees federal health care, benefits, and memorial services for veterans and eligible families."],
+  ["Secretary of Homeland Security", "Oversees border and transportation security, disaster response, and other homeland security programs."],
+  ["Administrator of the Environmental Protection Agency", "Oversees federal environmental protections and enforcement of laws governing air, water, and pollution."],
+  ["Director of the Office of Management and Budget", "Helps prepare the president’s budget and reviews federal agency spending, policies, and regulations."],
+  ["Director of National Intelligence", "Coordinates the U.S. intelligence community and advises the president on intelligence matters."],
+  ["Director of the Central Intelligence Agency", "Leads the CIA’s collection and analysis of foreign intelligence."],
+  ["United States Trade Representative", "Leads U.S. trade negotiations and coordinates federal trade policy."],
+  ["Administrator of the Small Business Administration", "Oversees federal small-business assistance, including loan guarantees, counseling, and disaster loans."],
+]);
+
+export function describeRepresentativeRole(role: string): string | undefined {
+  const title = role.split(" · ")[0].split(" (")[0].replace(/^Acting /i, "");
+  return responsibilities.get(title);
+}

@@ -9,6 +9,7 @@ import {
 
 import { executiveCheckedAt, executiveDateLabel, executiveGroups, executiveSources } from "../lib/executive-roster";
 import { representativePortraits } from "../lib/representative-portraits";
+import RepresentativeRole from "./representative-role";
 
 function Portrait({ name }: { name: string }) {
   const photo = representativePortraits[name];
@@ -42,7 +43,7 @@ export default function Representatives() {
     </div>
     <aside className="representatives-note" aria-label="About this directory">
       <p><strong>Current officeholders</strong> · Verified <time dateTime={representativesUpdated}>{representativesDateLabel}</time>. New terms start on different dates in January.</p>
-      <p>Party labels appear for partisan elected offices. DFL is Minnesota’s Democratic–Farmer–Labor Party.</p>
+      <p>Hover or tap an office title to see what it does. Party labels appear for partisan elected offices. DFL is Minnesota’s Democratic–Farmer–Labor Party.</p>
       <p>Districts don’t always overlap. These official lookups open outside Channel 42; we don’t ask for your address.</p>
       <ul className="representatives-links">{districtLookups.map((link) => <li key={link.href}><OfficialLink link={link} /></li>)}</ul>
     </aside>
@@ -61,7 +62,7 @@ export default function Representatives() {
         {group.contacts.map((contact) => <li key={contact.name}>
           <div className="representative-person">
             <Portrait name={contact.name} />
-            <div><p className="representatives-role">{contact.role}</p><h4>{contact.name}</h4><PartyBadge party={contact.party} /></div>
+            <div><RepresentativeRole title={contact.role} /><h4>{contact.name}</h4><PartyBadge party={contact.party} /></div>
           </div>
           {contact.detail && <p className="representatives-detail">{contact.detail}</p>}
           <ul className="representatives-links">
@@ -82,7 +83,7 @@ export default function Representatives() {
           {group.officials.map((person) => <li key={person.name}>
             <div className="representative-person">
               <Portrait name={person.name} />
-              <div><p className="representatives-role">{person.role}</p><h5>{person.name}</h5><PartyBadge party={person.party} /></div>
+              <div><RepresentativeRole title={person.role} /><h5>{person.name}</h5><PartyBadge party={person.party} /></div>
             </div>
           </li>)}
         </ul>
