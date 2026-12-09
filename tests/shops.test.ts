@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { collectShops, parseShopReports, shopRoster } from "../lib/shops.ts";
+import { collectShops, parseShopReports, shopRoster, shopsWindowStart } from "../lib/shops.ts";
 
 const item = (slug: string, title: string, summary = "A locally owned storefront.", city = "Lakeville") => `<item>
   <title>${title}</title><link>https://www.southmetroscoop.com/blog/${slug}?utm_source=test</link>
@@ -35,11 +35,18 @@ test("KYMN shop reporting requires Northfield in the headline and a local story 
   assert.equal(values[0].city, "Northfield");
 });
 
-test("the 60-day Shops window prefers verified editorial cards to matching reports", () => {
+test("the six-month Shops window prefers verified editorial cards to matching reports", () => {
   const [seed] = shopRoster;
   const now = new Date("2026-12-09T22:00:00Z");
-  const old = { ...seed, day: "2026-10-10", href: "https://example.com/old" };
-  const cutoff = { ...seed, day: "2026-10-11", href: "https://example.com/cutoff" };
+  const old = { ...seed, day: "2026-06-08", href: "https://example.com/old" };
+  const cutoff = { ...seed, day: "2026-06-09", href: "https://example.com/cutoff" };
   const future = { ...seed, day: "2026-12-10", href: "https://example.com/future" };
   assert.deepEqual(collectShops([seed], [{ ...seed, address: undefined }, old, cutoff, future], now), [seed, cutoff]);
+});
+
+
+test("the six-month cutoff clamps month-end dates and rolls across years", () => {
+  assert.equal(shopsWindowStart("2026-08-31"), "2026-02-28");
+  assert.equal(shopsWindowStart("2028-08-31"), "2028-02-29");
+  assert.equal(shopsWindowStart("2027-01-31"), "2026-07-31");
 });

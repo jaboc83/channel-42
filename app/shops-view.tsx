@@ -1,4 +1,4 @@
-import { shopsLookbackDays, type ShopEntry } from "../lib/shops";
+import { shopsLookbackMonths, type ShopEntry } from "../lib/shops";
 import { AddressCardGroup } from "./food-view";
 
 export default function ShopsView({ entries }: { entries: ShopEntry[] }) {
@@ -6,7 +6,7 @@ export default function ShopsView({ entries }: { entries: ShopEntry[] }) {
     <div className="section-title"><div>
       <p className="eyebrow">Lakeville, the south metro &amp; Northfield</p>
       <h2 id="shops-title">Local shops</h2>
-      <p>Independent storefronts that opened or permanently closed in the past {shopsLookbackDays} days.</p>
+      <p>Independent storefronts that opened or permanently closed in the past {shopsLookbackMonths} months.</p>
     </div></div>
     <div className="food-columns">
       <AddressCardGroup mark="opened" title="Recently opened" rows={entries.filter(item => item.kind === "opened")} empty="No recent independent shop openings found in the sources we follow." />
