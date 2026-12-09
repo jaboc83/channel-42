@@ -5,6 +5,7 @@ import { CalendarDays, Check, ChevronLeft, ChevronRight, RotateCw } from "lucide
 import { centralDay, centralZone, headlineLookbackDays, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
 import { metroEventLabel } from "../lib/sources";
 import { defaultLocalTopics, localTopicFor, localTopicLabels, localTopicOrder, readLocalTopicPrefs, type LocalTopic, type LocalTopics } from "../lib/local-topics";
+import { eventWindowEnd, isInsideEventRange, matchesEventType } from "../lib/featured-calendar";
 import { foodFragment } from "../lib/food";
 import FoodView from "./food-view";
 import SourceDirectoryDialog from "./source-directory-dialog";
@@ -25,6 +26,7 @@ const headlineDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "nu
 const checkedFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: centralZone });
 const monthFormat = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const longDate = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+const eventsFragment = "#events";
 const readKey = "moening-news-read-v1";
 const localTopicKey = "channel-42-local-topics-v1";
 const isRepresentativesFragment = (hash: string) => hash === representativesFragment || hash.startsWith(representativesFragment + "-");
@@ -66,6 +68,8 @@ function EventList({ events }: { events: CalendarEvent[] }) {
       <div><div className="event-heading">
         <h4><ExternalLink href={event.url}>{event.title}</ExternalLink></h4>
         {metroLabel && <span className="event-metro-tag" title={event.area} aria-label={event.area}>{metroLabel}</span>}
+        {event.kind === "opening" && <span className="event-metro-tag">Planned opening</span>}
+        {event.kind === "market" && <span className="event-metro-tag">Farmers market</span>}
       </div>
       <p>{event.venue || event.area} <span aria-hidden="true">·</span> {event.source}</p></div>
     </article>;
@@ -76,25 +80,56 @@ function Calendar({ events, today }: { events: CalendarEvent[]; today: string })
   const [month, setMonth] = useState(() => monthAt(today));
   const [day, setDay] = useState("");
   const [group, setGroup] = useState("all");
+  const [from, setFrom] = useState("");
+  const [through, setThrough] = useState("");
   const start = dateFromDay(month), end = monthAt(month, 1);
-  const filtered = useMemo(() => events.filter(event => group === "all" || event.kind === group), [events, group]);
+  const until = eventWindowEnd(today);
+  const hasRange = Boolean(from || through);
+  const validCalendarDay = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today && date <= until;
+  const outOfBounds = Boolean((from && !validCalendarDay(from)) || (through && !validCalendarDay(through)));
+  const reversed = Boolean(from && through && from > through);
+  const invalidRange = outOfBounds || reversed;
+  const filtered = useMemo(() => invalidRange ? [] : events.filter(event =>
+    matchesEventType(event, group) && isInsideEventRange(event.day, from, through)
+  ), [events, group, from, through, invalidRange]);
   const counts = useMemo(() => {
     const map = new Map<string, number>();
     for (const event of filtered) map.set(event.day, (map.get(event.day) ?? 0) + 1);
     return map;
   }, [filtered]);
   const days = new Date(dateFromDay(end).getTime() - 86400000).getUTCDate();
-  const agenda = filtered.filter(event => day ? event.day === day : event.day >= month && event.day < end);
+  const agenda = filtered.filter(event => day ? event.day === day : hasRange || (event.day >= month && event.day < end));
   const jump = (delta: number) => { setMonth(monthAt(month, delta)); setDay(""); };
-  return <>
-    <div className="section-title"><div><p className="eyebrow">Make a plan</p><h2>Events calendar</h2><p>South metro events, library programs, and Lakeville civic dates. MPLS and STP mark events in Minneapolis and St. Paul. Times are Central.</p></div>
-      <label className="select-label">Event type<select value={group} onChange={(e) => { setGroup(e.target.value); setDay(""); }}><option value="all">All events</option><option value="library">Library programs</option><option value="civic">Lakeville civic meetings</option><option value="community">Community events</option></select></label>
+  return <section id="events" aria-labelledby="events-title">
+    <div className="section-title"><div><p className="eyebrow">Make a plan</p><h2 id="events-title">Events calendar</h2>
+      <p>Local events, home games, selected Minnesota Orchestra performances, farmers markets, and planned restaurant openings. MPLS and STP mark Minneapolis and St. Paul. Times are Central.</p>
+    </div></div>
+    <div className="event-filters">
+      <label className="select-label">Event type<select value={group} onChange={(e) => { setGroup(e.target.value); setDay(""); }}>
+        <option value="all">All events</option>
+        <option value="community">Community events</option>
+        <option value="library">Library programs</option>
+        <option value="civic">Lakeville civic meetings</option>
+        <option value="sports">Sports</option>
+        <option value="music">Orchestra</option>
+        <option value="food">Food events</option>
+        <option value="opening">Restaurant openings</option>
+        <option value="market">Farmers markets</option>
+      </select></label>
+      <label className="select-label">Start date<input type="date" min={today} max={until} value={from} aria-invalid={invalidRange || undefined}
+        onChange={e => { const next = e.target.value; setFrom(next); setDay(""); if (validCalendarDay(next)) setMonth(monthAt(next)); }} /></label>
+      <label className="select-label">End date<input type="date" min={today} max={until} value={through} aria-invalid={invalidRange || undefined}
+        onChange={e => { const next = e.target.value; setThrough(next); setDay(""); if (validCalendarDay(next) && !from) setMonth(monthAt(next)); }} /></label>
+      {hasRange && <button className="text-button" type="button" onClick={() => { setFrom(""); setThrough(""); setDay(""); }}>Clear dates</button>}
     </div>
+    {invalidRange && <p className="event-range-error" role="alert">{outOfBounds
+      ? "Choose dates within the calendar’s upcoming range."
+      : "End date has to be on or after the start date."}</p>}
     <div className="calendar">
       <div className="calendar-head">
         <button type="button" className="icon-button" aria-label="Previous month" disabled={month <= monthAt(today)} onClick={() => jump(-1)}><ChevronLeft size={20} /></button>
         <h3>{monthFormat.format(start)}</h3>
-        <button type="button" className="icon-button" aria-label="Next month" disabled={month >= monthAt(today, 2)} onClick={() => jump(1)}><ChevronRight size={20} /></button>
+        <button type="button" className="icon-button" aria-label="Next month" disabled={month >= monthAt(until)} onClick={() => jump(1)}><ChevronRight size={20} /></button>
       </div>
       <div className="month-grid">
         {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(label => <span className="weekday" key={label}>{label}</span>)}
@@ -102,7 +137,7 @@ function Calendar({ events, today }: { events: CalendarEvent[]; today: string })
         {Array.from({ length: days }, (_, i) => {
           const cell = `${month.slice(0, 7)}-${String(i + 1).padStart(2, "0")}`;
           const count = counts.get(cell) ?? 0;
-          return <button key={cell} type="button" className="day-cell" disabled={cell < today} aria-current={cell === today ? "date" : undefined} aria-pressed={day === cell}
+          return <button key={cell} type="button" className="day-cell" disabled={cell < today || cell > until || invalidRange || !isInsideEventRange(cell, from, through)} aria-current={cell === today ? "date" : undefined} aria-pressed={day === cell}
             aria-label={`${longDate.format(dateFromDay(cell))}, ${count} ${count === 1 ? "event" : "events"}`}
             onClick={() => setDay(day === cell ? "" : cell)}>
             <span>{i + 1}</span>{count > 0 && <small>{count}</small>}
@@ -110,9 +145,9 @@ function Calendar({ events, today }: { events: CalendarEvent[]; today: string })
         })}
       </div>
     </div>
-    <div className="agenda-title"><h3>{day ? longDate.format(dateFromDay(day)) : "Upcoming this month"}</h3>{day && <button className="text-button" type="button" onClick={() => setDay("")}>Show whole month</button>}</div>
+    <div className="agenda-title"><h3>{day ? longDate.format(dateFromDay(day)) : hasRange ? "Events in your date range" : "Upcoming this month"}</h3>{day && <button className="text-button" type="button" onClick={() => setDay("")}>{hasRange ? "Show full range" : "Show whole month"}</button>}</div>
     {!agenda.length ? <p className="empty">No events from these sources for this selection.</p> : <EventList events={agenda} />}
-  </>;
+  </section>;
 }
 export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   const [view, setView] = useState<View>("local");
@@ -143,6 +178,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
       const hash = window.location.hash;
       if (isRepresentativesFragment(hash)) setView("representatives");
       else if (hash === foodFragment) setView("food");
+      else if (hash === eventsFragment) setView("events");
     };
     window.addEventListener("hashchange", selectFromFragment);
     const storage = window.setTimeout(() => {
@@ -168,8 +204,8 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
     try { localStorage.setItem(readKey, JSON.stringify([...next].slice(-1000))); } catch { /* Storage is optional. */ }
   };
   const choose = (id: View) => {
-    if (id === "food" || id === "representatives" || window.location.hash === foodFragment || isRepresentativesFragment(window.location.hash)) {
-      const suffix = id === "representatives" ? representativesFragment : id === "food" ? foodFragment : "";
+    if (id === "events" || id === "food" || id === "representatives" || window.location.hash === eventsFragment || window.location.hash === foodFragment || isRepresentativesFragment(window.location.hash)) {
+      const suffix = id === "representatives" ? representativesFragment : id === "food" ? foodFragment : id === "events" ? eventsFragment : "";
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + suffix);
     }
     setView(id); setSource("all"); setLimit(20);

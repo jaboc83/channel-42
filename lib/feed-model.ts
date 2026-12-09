@@ -8,9 +8,9 @@ export type Headline = {
 };
 export type CalendarEvent = {
   id: string; title: string; url: string; day: string; time?: string;
-  area: string; source: string; venue?: string; kind: "library" | "civic" | "community";
+  area: string; source: string; venue?: string; kind: "library" | "civic" | "community" | "sports" | "music" | "opening" | "market";
 };
-export type FeedStatus = { id: string; name: string; homepage: string; state: "live" | "cached" | "unavailable"; count: number };
+export type FeedStatus = { id: string; name: string; homepage: string; state: "live" | "cached" | "unavailable"; count: number; coverage?: "verified-list" };
 export type Brief = { checkedAt: string; headlines: Headline[]; events: CalendarEvent[]; sources: FeedStatus[]; food: FoodEntry[] };
 
 const entities: Record<string, string> = {
