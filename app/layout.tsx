@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Moening News | South Metro headlines & events",
-  description: "A local-first look at Dakota County and the south Twin Cities metro: headlines, civic news, outdoors, arts, and upcoming events.",
+  title: "Channel 42 | Lakeville news, Minnesota headlines & events",
+  description: "Lakeville civic news, south-metro events and openings, and statewide reporting.",
   referrer: "no-referrer",
   icons: { icon: "/favicon.svg" },
 };

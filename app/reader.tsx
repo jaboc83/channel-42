@@ -1,16 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Layers, MapPin, RotateCw } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
 import { centralDay, centralZone, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
 import { calendarSources, extraLinks, newsSources, patchLinks, type Topic } from "../lib/sources";
+import SocialFeed from "./social-feed";
 
-type View = Topic | "events" | "sources";
+type View = Topic | "events" | "social" | "sources";
 const views: { id: View; label: string }[] = [
   { id: "local", label: "Local" }, { id: "events", label: "Events" },
   { id: "state", label: "Minnesota" },
   { id: "civic", label: "Lakeville civic" }, { id: "outdoors", label: "Outdoors" },
-  { id: "culture", label: "Arts & culture" }, { id: "sources", label: "Sources" },
+  { id: "culture", label: "Arts & culture" }, { id: "social", label: "Bluesky" }, { id: "sources", label: "Sources" },
 ];
 const descriptions: Record<Topic, { title: string; copy: string }> = {
   local: { title: "Lakeville & nearby", copy: "Lakeville civic news, plus events and restaurant or shop openings and closings around the south metro." },
@@ -167,14 +168,14 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   const visible = matching.filter(item => showRead || !read.has(item.id));
   const today = centralDay(brief ? new Date(brief.checkedAt) : new Date());
   const unavailable = brief?.sources.filter(item => item.state !== "live").length ?? 0;
-  const headlineView = view !== "events" && view !== "sources" ? descriptions[view] : undefined;
+  const headlineView = view !== "events" && view !== "social" && view !== "sources" ? descriptions[view] : undefined;
   return <>
     <a href="#content" className="skip-link">Skip to content</a>
     <header>
       <div className="wrap masthead">
-        <div className="masthead-mark"><Layers size={25} strokeWidth={1.7} /></div>
-        <div className="identity"><p className="eyebrow"><MapPin size={14} /> Dakota County & the south metro</p><h1>Moening News</h1></div>
-        <div className="masthead-actions"><button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh headlines and events"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button></div>
+        <img className="masthead-mark" src="/favicon.svg" width={56} height={56} alt="" />
+        <div className="identity"><p className="eyebrow">Local news &amp; events</p><h1>Channel 42</h1></div>
+        <div className="masthead-actions">{view !== "social" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh headlines and events"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
       </div>
       <nav className="wrap navigation" aria-label="Sections">
         {views.map(item => <button key={item.id} type="button" aria-current={view === item.id ? "page" : undefined} onClick={() => choose(item.id)}>
@@ -183,10 +184,10 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
       </nav>
     </header>
     <main className="wrap" id="content">
-      <div className="status-bar" role="status">
+      {view !== "social" && <div className="status-bar" role="status">
         {loading ? "Checking feeds…" : failed ? "Couldn’t refresh the feeds. Use Refresh to try again." : brief ? `Checked at ${checkedFormat.format(new Date(brief.checkedAt))} Central` : ""}
         {!loading && unavailable > 0 && <button className="text-button" type="button" onClick={() => choose("sources")}>{unavailable} {unavailable === 1 ? "source needs" : "sources need"} a retry</button>}
-      </div>
+      </div>}
       {headlineView && <>
         <div className="section-title"><div><p className="eyebrow">{view === "state" ? "Statewide news" : "The local brief"}</p><h2>{headlineView.title}</h2><p>{headlineView.copy}</p></div>
           {choices.length > 1 && <label className="select-label">Source<select value={source} onChange={event => { setSource(event.target.value); setLimit(20); }}><option value="all">All sources</option>{choices.map(choice => <option key={choice}>{choice}</option>)}</select></label>}
@@ -200,6 +201,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         {view === "local" && <aside className="patch-strip"><h3>Local Patch editions</h3><p>{patchLinks.slice(0, 4).map(item => <ExternalLink key={item.url} href={item.url}>{item.name}</ExternalLink>)}</p></aside>}
       </>}
       {view === "events" && <Calendar events={brief?.events ?? []} today={today} />}
+      {view === "social" && <SocialFeed />}
       {view === "sources" && <SourceDirectory brief={brief} />}
     </main>
     <footer className="wrap">Read history stays on this device. No account or analytics.</footer>
