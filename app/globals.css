@@ -58,7 +58,8 @@ footer{padding:1.6rem 0;color:var(--muted);font-size:.86rem}.skip-link{position:
 .headline-topic{border:1px solid var(--rule);border-radius:4px;color:var(--accent);padding:0 .32rem;font-weight:650}
 .site-footer{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:baseline;justify-content:space-between}
 .food-group h3:has(.food-group-mark){display:flex;align-items:center;gap:.45rem}
-.food-group-mark{display:inline-grid;flex:none;place-items:center;width:1.58rem;height:1.58rem;border-radius:50%;font:750 1.22rem/1 system-ui,sans-serif;border:1px solid currentColor}
+.food-group-mark{display:inline-grid;flex:none;place-items:center;width:1.58rem;height:1.58rem;border-radius:50%;border:1px solid currentColor}
+.food-group-mark svg{display:block;width:.875rem;height:.875rem}
 .food-group-mark-opened{color:#285845;background:#e9f2e9}
 .food-group-mark-closed{color:#8d372c;background:#f7e5df}
 @media(prefers-color-scheme:dark){.food-group-mark-opened{color:#b4ddc5;background:#254336}.food-group-mark-closed{color:#ffb5a8;background:#582e28}}
