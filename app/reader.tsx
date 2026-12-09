@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarDays, Check, ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Menu, RotateCw, X } from "lucide-react";
 import { centralDay, centralZone, headlineLookbackDays, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
 import { metroEventLabel } from "../lib/sources";
 import { defaultLocalTopics, localTopicFor, localTopicLabels, localTopicOrder, readLocalTopicPrefs, type LocalTopic, type LocalTopics } from "../lib/local-topics";
@@ -151,6 +151,9 @@ function Calendar({ events, today }: { events: CalendarEvent[]; today: string })
 }
 export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   const [view, setView] = useState<View>("local");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const currentSection = views.find(item => item.id === view)?.label ?? "Local";
   const [brief, setBrief] = useState<Brief>(initialBrief);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -203,7 +206,12 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
     setRead(next);
     try { localStorage.setItem(readKey, JSON.stringify([...next].slice(-1000))); } catch { /* Storage is optional. */ }
   };
+  const closeMenu = () => {
+    menuButton.current?.focus({ preventScroll: true });
+    setMenuOpen(false);
+  };
   const choose = (id: View) => {
+    if (menuOpen) closeMenu();
     if (id === "events" || id === "food" || id === "representatives" || window.location.hash === eventsFragment || window.location.hash === foodFragment || isRepresentativesFragment(window.location.hash)) {
       const suffix = id === "representatives" ? representativesFragment : id === "food" ? foodFragment : id === "events" ? eventsFragment : "";
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + suffix);
@@ -243,10 +251,28 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         </div>
         <div className="masthead-actions">{view !== "social" && view !== "representatives" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh feeds"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
       </div>
-      <nav className="wrap navigation" aria-label="Sections">
-        {views.map(item => <button key={item.id} type="button" aria-current={view === item.id ? "page" : undefined} onClick={() => choose(item.id)}>
-          {item.id === "events" && <CalendarDays size={15} aria-hidden="true" />}{item.label}
-        </button>)}
+      <nav className="wrap navigation" aria-label="Sections" data-expanded={menuOpen}
+        onKeyDown={event => {
+          if (event.key === "Escape" && menuOpen) {
+            event.preventDefault();
+            closeMenu();
+          }
+        }}
+        onBlur={event => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+        }}>
+        <button ref={menuButton} type="button" className="navigation-toggle" aria-expanded={menuOpen}
+          aria-controls="channel-sections" aria-label={`Menu, current section: ${currentSection}`}
+          onClick={() => setMenuOpen(open => !open)}>
+          {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+          <span>Menu</span>
+          <span className="navigation-current" aria-hidden="true">{currentSection}</span>
+        </button>
+        <div className="navigation-items" id="channel-sections">
+          {views.map(item => <button key={item.id} type="button" aria-current={view === item.id ? "page" : undefined} onClick={() => choose(item.id)}>
+            {item.id === "events" && <CalendarDays size={15} aria-hidden="true" />}{item.label}
+          </button>)}
+        </div>
       </nav>
     </header>
     <main className="wrap" id="content">
