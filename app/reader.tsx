@@ -9,13 +9,13 @@ type View = Topic | "events" | "sources";
 const views: { id: View; label: string }[] = [
   { id: "local", label: "Local" }, { id: "events", label: "Events" },
   { id: "state", label: "Minnesota" },
-  { id: "civic", label: "Civic & development" }, { id: "outdoors", label: "Outdoors" },
+  { id: "civic", label: "Lakeville civic" }, { id: "outdoors", label: "Outdoors" },
   { id: "culture", label: "Arts & culture" }, { id: "sources", label: "Sources" },
 ];
 const descriptions: Record<Topic, { title: string; copy: string }> = {
-  local: { title: "Around the south metro", copy: "Headlines from Dakota County and nearby communities." },
+  local: { title: "Lakeville & nearby", copy: "Lakeville civic news, plus events and restaurant or shop openings and closings around the south metro." },
   state: { title: "Across Minnesota", copy: "MinnPost reporting on state government and Greater Minnesota, separate from the south-metro headlines." },
-  civic: { title: "Civic & development", copy: "City decisions, development, public services and local government." },
+  civic: { title: "Lakeville civic news", copy: "City decisions, development, public services and local government in Lakeville." },
   outdoors: { title: "Outdoors & conservation", copy: "Minnesota parks, habitats, wildlife and the stories behind them." },
   culture: { title: "Arts & culture", copy: "Community life and creative work around the Twin Cities." },
 };
@@ -77,8 +77,8 @@ function Calendar({ events, today }: { events: CalendarEvent[]; today: string })
   const agenda = filtered.filter(event => day ? event.day === day : event.day >= month && event.day < end);
   const jump = (delta: number) => { setMonth(monthAt(month, delta)); setDay(""); };
   return <>
-    <div className="section-title"><div><p className="eyebrow">Make a plan</p><h2>Events calendar</h2><p>Library programs, civic meetings and community events. Times are Central.</p></div>
-      <label className="select-label">Event type<select value={group} onChange={(e) => { setGroup(e.target.value); setDay(""); }}><option value="all">All events</option><option value="library">Library programs</option><option value="civic">Civic meetings</option><option value="community">Community events</option></select></label>
+    <div className="section-title"><div><p className="eyebrow">Make a plan</p><h2>Events calendar</h2><p>Library programs, south-metro community events and Lakeville civic dates when available. Times are Central.</p></div>
+      <label className="select-label">Event type<select value={group} onChange={(e) => { setGroup(e.target.value); setDay(""); }}><option value="all">All events</option><option value="library">Library programs</option><option value="civic">Lakeville civic meetings</option><option value="community">Community events</option></select></label>
     </div>
     <div className="calendar">
       <div className="calendar-head">
@@ -100,6 +100,7 @@ function Calendar({ events, today }: { events: CalendarEvent[]; today: string })
         })}
       </div>
     </div>
+    <p className="calendar-links"><ExternalLink href="https://www.lakevillemn.gov/Calendar.aspx">Lakeville city calendar</ExternalLink> <span aria-hidden="true">·</span> <ExternalLink href="https://dakotacountymn.gov/parks/programs-events">Dakota County Parks programs</ExternalLink></p>
     <div className="agenda-title"><h3>{day ? longDate.format(dateFromDay(day)) : "Upcoming this month"}</h3>{day && <button className="text-button" type="button" onClick={() => setDay("")}>Show whole month</button>}</div>
     {!agenda.length ? <p className="empty">No events from these sources for this selection.</p> : <EventList events={agenda} />}
   </>;

@@ -45,20 +45,42 @@ function articleUrl(value: string, base: string) {
 
 const civic = /\b(council|ordinance|planning commission|school board|county board|tax(?:es|ation)?|budget|development|zoning|road closure|public hearing|public works|transit|city hall|city election)\b/i;
 const outdoors = /\b(trail|trails|nature|conservation|climate|wildlife|habitat|buckthorn|park|parks|watershed|bird|birds|gardening|hike|hiking)\b/i;
+const civicCategory = /^(?:city council|local government|planning commission)$/i;
+const lakevilleCivic = /\b(?:police|fire department|firefighters?|interchange|wastewater|water main|city services|capital improvement|school expansion|school funding|planning commission|board meeting|road construction)\b/i;
+const nearbyEvent = /\b(?:concerts?|festivals?|performances?|parades?|craft fairs?|art fairs?|farmers markets?|holiday lights|lights tour|farm lights|book talks?|workshops?|community events?|open houses?|lawn pass|live music|public skating|storytime|craft shows?)\b/i;
+const localSports = /\b(?:high school sports|basketball|football|volleyball|wrestling|boys hockey|girls hockey|sporting results|varsity|junior varsity)\b/i;
+const businessVenue = /\b(?:restaurants?|eatery|eateries|caf[eé]s?|coffee shops?|baker(?:y|ies)|food halls?|grocery|shops?|storefronts?|stores?|bookstores?|boutiques?|delis?|diners?|pizzerias?|taprooms?|breweries|brewery|(?:cocktail |wine |secret )bars?|seafood|spots? to eat|eat-in)\b/i;
+const businessChange = /\b(?:new|now open|open(?:s|ing|ed)|reopen(?:s|ing|ed)?|close(?:s|d)?|closing|shut(?:s|ting)? down|last call|coming|relocat(?:es|ing|ed)|cut(?:s|ting)? the ribbon|(?:just )?added|there(?:'|’)s now|now (?:has|have)|(?:'|’)?ve got a shop)\b/i;
+const businessGuide = /\b(?:ranked by you|best of|where to eat|favorite restaurants|thanksgiving takeout and dining)\b/i;
 const culture = /\b(art|arts|music|theater|theatre|concert|festival|exhibit|museum|holiday lights|library|bookstore|community event)\b/i;
 
-function headline(source: NewsSource, rawTitle: string, rawUrl: string, rawDate: string): Headline | undefined {
+function localTopics(source: NewsSource, title: string, categories: string[], summary: string): { topics: Topic[]; lakeville: boolean } {
+  const lakeville = source.localCoverage === "lakeville" || categories.some((category) => /^lakeville$/i.test(category)) ||
+    /\blakeville\b/i.test(title);
+  if (categories.some((category) => /sports|obituaries/i.test(category)) || localSports.test(title)) return { topics: [], lakeville };
+  const isCivic = civic.test(title) || categories.some((category) => civicCategory.test(category)) ||
+    (lakeville && lakevilleCivic.test(title));
+  const isFood = categories.some((category) => /^food & drink$/i.test(category));
+  const venue = isFood || businessVenue.test(title) || (!isCivic && businessVenue.test(summary));
+  const business = venue && !businessGuide.test(title) &&
+    (businessChange.test(title) || (/shop|boutique|restaurant|cafe|coffee|bar|bakery/i.test(title) && businessChange.test(summary)));
+  const event = nearbyEvent.test(title) && !/\b(?:recycling|permit applications?)\b/i.test(title) && (!isCivic ||
+    (/\b(?:concert|festival|lights tour|holiday lights|parade|craft fair|farmers market)\b/i.test(title) && !/\b(?:permit|funding|budget|ordinance|city council|election)\b/i.test(title)));
+  if (!(lakeville && isCivic) && !business && !event) return { topics: [], lakeville };
+  const topics: Topic[] = ["local"];
+  if (lakeville && isCivic) topics.push("civic");
+  if (event || culture.test(title)) topics.push("culture");
+  if (outdoors.test(title)) topics.push("outdoors");
+  return { topics, lakeville };
+}
+
+function headline(source: NewsSource, rawTitle: string, rawUrl: string, rawDate: string, categories: string[] = [], rawSummary = ""): Headline | undefined {
   const title = textOnly(rawTitle);
   const url = articleUrl(rawUrl, source.homepage);
   const stamp = Date.parse(textOnly(rawDate));
   if (!title || title.length > 450 || !url || !Number.isFinite(stamp) || /^(?:sponsored (?:content|commentary)|advertisement):/i.test(title)) return undefined;
-  const topics = new Set(source.topics);
-  if (source.topics.includes("local")) {
-    if (civic.test(title)) topics.add("civic");
-    if (outdoors.test(title)) topics.add("outdoors");
-    if (culture.test(title)) topics.add("culture");
-  }
-  return { id: url, title, url, date: new Date(stamp).toISOString(), source: source.name, area: source.area, topics: [...topics] };
+  const selection = source.localCoverage ? localTopics(source, title, categories, textOnly(rawSummary).slice(0, 300)) : { topics: source.topics, lakeville: false };
+  return { id: url, title, url, date: new Date(stamp).toISOString(), source: source.name, area: selection.lakeville ? "Lakeville" : source.area, topics: selection.topics };
 }
 
 export function parseNews(body: string, source: NewsSource): Headline[] {
@@ -73,12 +95,13 @@ export function parseNews(body: string, source: NewsSource): Headline[] {
     if (!/<(?:rss|feed|rdf:RDF)\b/i.test(body)) throw Error("Not a feed");
     for (const [, raw] of body.matchAll(/<(?:item|entry)(?:\s[^>]*|)>([\s\S]*?)<\/(?:item|entry)>/gi)) {
       const url = tag(raw, "link") || raw.match(/<link\b(?![^>]*rel=["'](?:self|enclosure)["'])[^>]*href=["']([^"']+)["']/i)?.[1] || "";
-      const item = headline(source, tag(raw, "title"), url, tag(raw, "pubDate") || tag(raw, "published") || tag(raw, "updated") || tag(raw, "dc:date"));
+      const categories = [...raw.matchAll(/<category\b[^>]*>([\s\S]*?)<\/category>/gi)].map(([, category]) => textOnly(category));
+      const item = headline(source, tag(raw, "title"), url, tag(raw, "pubDate") || tag(raw, "published") || tag(raw, "updated") || tag(raw, "dc:date"), categories, tag(raw, "description") || tag(raw, "summary"));
       if (item) stories.push(item);
     }
   }
   if (!stories.length) throw Error("No readable headlines");
-  return stories.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 25);
+  return stories.filter((story) => story.topics.length > 0).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 25);
 }
 
 export const centralZone = "America/Chicago";
@@ -114,7 +137,7 @@ export function parseEvents(body: string, source: EventSource): CalendarEvent[] 
       const time = civicTime(tag(raw, "calendarEvent:EventTimes"));
       const url = articleUrl(tag(raw, "link"), source.homepage);
       const venue = textOnly(tag(raw, "calendarEvent:Location")).replace(/([^\s])([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*,\s*MN\b)/, "$1, $2");
-      if (title && day && url && !/^(?:cancel(?:led|ed)\b|\b(postponed)\b)/i.test(title)) events.push({ id: url, title, url, day, time, venue, area: source.area, source: source.name, kind: civic.test(title) || /(?:commission|authority|work session|board meeting)/i.test(title) ? "civic" : "community" });
+      if (title && day && url && !/^(?:cancel(?:led|ed)\b|\b(postponed)\b)/i.test(title)) events.push({ id: url, title, url, day, time, venue, area: source.area, source: source.name, kind: civic.test(title) || /\b(?:commission|authority|work session|board meeting|advisory committee|city committee|municipal meeting|commissioners)\b/i.test(title) ? "civic" : "community" });
     }
     return events;
   }
@@ -142,6 +165,10 @@ export function parseEvents(body: string, source: EventSource): CalendarEvent[] 
     events.push({ id: `${url}|${start[0]}`, title, url, day: instant ? centralDay(instant) : isoDay, time, venue: icalText(fields.get("LOCATION") || ""), area: source.area, source: source.name, kind: "library" });
   }
   return events;
+}
+
+export function isLocalCalendarEvent(event: CalendarEvent) {
+  return event.kind !== "civic" || event.area === "Lakeville";
 }
 
 export function clockMinutes(time?: string) {

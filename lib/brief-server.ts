@@ -1,5 +1,5 @@
 import { calendarSources, newsSources } from "./sources.ts";
-import { centralDay, clockMinutes, combineHeadlines, parseEvents, parseNews, type Brief, type FeedStatus } from "./feed-model.ts";
+import { centralDay, clockMinutes, combineHeadlines, isLocalCalendarEvent, parseEvents, parseNews, type Brief, type FeedStatus } from "./feed-model.ts";
 
 const refreshAfter = 10 * 60 * 1000;
 const retireAfter = 24 * 60 * 60 * 1000;
@@ -55,7 +55,7 @@ async function makeBrief(): Promise<Brief> {
   const until = centralDay(new Date(+now + 62 * 86400000));
   const seen = new Set<string>();
   const events = calendars.flatMap((result) => result.data).filter((event) => {
-    if (event.day < today || event.day > until || seen.has(event.id)) return false;
+    if (!isLocalCalendarEvent(event) || event.day < today || event.day > until || seen.has(event.id)) return false;
     seen.add(event.id);
     return true;
   }).sort((a,b) => a.day.localeCompare(b.day) || clockMinutes(a.time) - clockMinutes(b.time) || a.title.localeCompare(b.title));
