@@ -8,13 +8,15 @@ import { defaultLocalTopics, localTopicFor, localTopicLabels, localTopicOrder, r
 import { eventWindowEnd, isInsideEventRange, matchesEventType } from "../lib/featured-calendar";
 import { foodFragment } from "../lib/food";
 import FoodView from "./food-view";
+import ShopsView from "./shops-view";
+import { shopsFragment } from "../lib/shops";
 import SourceDirectoryDialog from "./source-directory-dialog";
 import SocialFeed from "./social-feed";
 import Representatives, { representativesFragment } from "./representatives";
 
-type View = "local" | "food" | "events" | "state" | "social" | "representatives";
+type View = "local" | "food" | "shops" | "events" | "state" | "social" | "representatives";
 const views: { id: View; label: string }[] = [
-  { id: "local", label: "Local" }, { id: "food", label: "Food" }, { id: "events", label: "Events" },
+  { id: "local", label: "Local" }, { id: "food", label: "Food" }, { id: "shops", label: "Shops" }, { id: "events", label: "Events" },
   { id: "state", label: "Minnesota" }, { id: "representatives", label: "Representatives" },
   { id: "social", label: "Bluesky" },
 ];
@@ -179,6 +181,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
     const selectFromFragment = () => {
       const hash = window.location.hash;
       if (isRepresentativesFragment(hash)) setView("representatives");
+      else if (hash === shopsFragment) setView("shops");
       else if (hash === foodFragment) setView("food");
       else if (hash === eventsFragment) setView("events");
     };
@@ -211,8 +214,8 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   };
   const choose = (id: View) => {
     if (menuOpen) closeMenu();
-    if (id === "events" || id === "food" || id === "representatives" || window.location.hash === eventsFragment || window.location.hash === foodFragment || isRepresentativesFragment(window.location.hash)) {
-      const suffix = id === "representatives" ? representativesFragment : id === "food" ? foodFragment : id === "events" ? eventsFragment : "";
+    if (id === "shops" || id === "events" || id === "food" || id === "representatives" || window.location.hash === eventsFragment || window.location.hash === foodFragment || window.location.hash === shopsFragment || isRepresentativesFragment(window.location.hash)) {
+      const suffix = id === "representatives" ? representativesFragment : id === "food" ? foodFragment : id === "shops" ? shopsFragment : id === "events" ? eventsFragment : "";
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + suffix);
     }
     setView(id); setSource("all"); setLimit(20);
@@ -298,6 +301,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         {visible.length > limit && <button type="button" className="show-more" onClick={() => setLimit(limit + 20)}>Show more headlines</button>}
       </>}
       {view === "food" && <FoodView entries={brief?.food ?? []} />}
+      {view === "shops" && <ShopsView entries={brief?.shops ?? []} />}
       {view === "events" && <Calendar events={brief?.events ?? []} today={today} />}
       {view === "social" && <SocialFeed />}
       {view === "representatives" && <Representatives />}
