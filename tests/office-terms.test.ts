@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { executiveGroups } from "../lib/executive-roster.ts";
-import { formatOfficeDate, officeTerms } from "../lib/office-terms.ts";
+import { formatOfficeDate, groupOfficeTermSources, officeTerms } from "../lib/office-terms.ts";
 import { representatives } from "../lib/representatives.ts";
 
 test("every listed official has a sourced current term or appointment date", () => {
@@ -32,4 +32,12 @@ test("display keeps source precision and flags documented in-office dates", () =
     assert.equal(term.kind, "appointed");
     assert.equal(term.inOfficeBy, true);
   }
+});
+
+test("footer sources include every official without repeating identical URLs", () => {
+  const groups = groupOfficeTermSources();
+  assert.equal(new Set(groups.map(group => group.href)).size, groups.length);
+  assert.deepEqual(groups.flatMap(group => group.names).sort(), Object.keys(officeTerms).sort());
+  assert.ok(groups.some(group => group.names.includes("Amber Cameron") && group.names.includes("Carly Anderson")));
+  assert.ok(groups.length < Object.keys(officeTerms).length);
 });
