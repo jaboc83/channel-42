@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { houseFloorWeeks, parseHouseFloorWeek, voteAgendas } from "../lib/upcoming-votes.ts";
+import { houseFloorWeeks, parseHouseFloorWeek, savedHouseWeek, voteAgendas } from "../lib/upcoming-votes.ts";
 
 test("floor weeks roll over at midnight Eastern, not Central or UTC", () => {
   assert.deepEqual(houseFloorWeeks(new Date("2026-12-14T04:59:59Z")), ["2026-12-07", "2026-12-14"]);
@@ -35,4 +35,11 @@ test("the directory covers all legislative and local voting bodies and uses HTTP
   for (const agenda of voteAgendas) for (const link of agenda.links) {
     assert.equal(new URL(link.href).protocol, "https:");
   }
+});
+
+
+test("saved official lists are labeled and never shown for another week", () => {
+  const saved = { checkedOn: "2026-12-09", weeks: [{ monday: "2026-12-14", measures: [] }] };
+  assert.equal(savedHouseWeek(saved, "2026-12-14")?.snapshotCheckedOn, "2026-12-09");
+  assert.equal(savedHouseWeek(saved, "2026-12-21"), undefined);
 });
