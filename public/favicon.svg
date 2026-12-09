@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Channel 42">
-  <circle cx="32" cy="32" r="30" fill="#542a21" stroke="#fff4e8" stroke-width="2"/>
-  <g fill="none" stroke="#fff4e8" stroke-linecap="round" stroke-linejoin="round">
-    <path stroke-width="4.6" d="M23.5 23.5 12.5 38h17m-4.7-14.5v23M34.5 30.2c.2-4.2 3.3-6.7 7.6-6.7 4.1 0 7 2.5 7 6.1 0 4.7-4.3 8-8.1 11.1l-6.3 5.5h15"/>
-    <path d="M39 17a9 9 0 0 1 10 0m-12-5a14 14 0 0 1 14 0" stroke-width="1.8" opacity=".85"/>
-  </g>
+  <path fill="#fffbf5" d="M4 10h43l13 13v17L46 54H4V44l5-5-5-5Z"/>
+  <path fill="#963c26" d="M60 40 46 54V49l14-14z"/>
+  <path fill="#542a21" fill-rule="evenodd" d="M22 18h7v16h4v6h-4v7h-7v-7H11v-6zm-4 16h4v-7z"/>
+  <path fill="#542a21" d="m35 23 5-5h10l5 5v8L42 41h12v6H35v-8l13-10v-5h-7v4h-6z"/>
 </svg>
