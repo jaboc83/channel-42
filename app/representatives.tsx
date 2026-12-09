@@ -12,6 +12,7 @@ import { executiveCheckedAt, executiveDateLabel, executiveGroups, executiveSourc
 import { representativePortraits } from "../lib/representative-portraits";
 import { judicialTenure, supremeCourtBiographies, supremeCourtJustices } from "../lib/supreme-court";
 import RepresentativeRole from "./representative-role";
+import UpcomingVotes, { upcomingVotesId } from "./upcoming-votes";
 import { formatOfficeDate, groupOfficeTermSources, officeTerms } from "../lib/office-terms";
 
 function Portrait({ name }: { name: string }) {
@@ -72,11 +73,12 @@ function RosterSection({ id, title, people, initiallyOpen = true, children }: {
 
 export default function Representatives() {
   return <section className="representatives-view" id="representatives" aria-labelledby="representatives-title">
-    <div className="section-title representatives-heading">
+    <div className="section-title representatives-heading representatives-heading-with-votes">
       <div>
         <h2 id="representatives-title">Your representatives</h2>
         <p>Lakeville · MN House 57B · ISD 194</p>
       </div>
+      <a className="vote-shortcut" href={`#${upcomingVotesId}`}>Upcoming votes</a>
     </div>
     <details className="representatives-tools">
       <summary>Jump to a section or find your district</summary>
@@ -116,6 +118,7 @@ export default function Representatives() {
         </ul>
       </div>
     </RosterSection>)}
+    <UpcomingVotes />
     <RosterSection id="executive" title="Federal executive" people={executiveGroups.flatMap((group) => group.officials)} initiallyOpen={false}>
       <p>Current officeholders · Verified <time dateTime={executiveCheckedAt}>{executiveDateLabel}</time>.</p>
       <ul className="representatives-links">{executiveSources.map((link) => <li key={link.href}><OfficialLink link={link} /></li>)}</ul>

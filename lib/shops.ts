@@ -13,7 +13,7 @@ export type ShopEntry = {
   href: string;
 };
 
-export const shopsLookbackDays = 60;
+export const shopsLookbackMonths = 6;
 export const shopsFragment = "#shops";
 
 export const shopRoster: readonly ShopEntry[] = [{
@@ -59,11 +59,20 @@ export function parseShopReports(body: string, source: string, feed: "scoop" | "
   return result;
 }
 
+// Calendar months, using Central dates and clamping days such as August 31 to February’s last day.
+export function shopsWindowStart(today: string) {
+  const cutoff = new Date(today + "T12:00:00Z");
+  const day = cutoff.getUTCDate();
+  cutoff.setUTCDate(1);
+  cutoff.setUTCMonth(cutoff.getUTCMonth() - shopsLookbackMonths);
+  const monthEnd = new Date(Date.UTC(cutoff.getUTCFullYear(), cutoff.getUTCMonth() + 1, 0)).getUTCDate();
+  cutoff.setUTCDate(Math.min(day, monthEnd));
+  return cutoff.toISOString().slice(0, 10);
+}
+
 export function collectShops(curated: readonly ShopEntry[], reports: readonly ShopEntry[], now: Date): ShopEntry[] {
   const today = centralDay(now);
-  const cutoff = new Date(today + "T12:00:00Z");
-  cutoff.setUTCDate(cutoff.getUTCDate() + 1 - shopsLookbackDays);
-  const first = cutoff.toISOString().slice(0, 10);
+  const first = shopsWindowStart(today);
   const seen = new Set<string>();
   return [...curated, ...reports].filter(row => {
     const key = row.href.replace(/\/$/, "");
