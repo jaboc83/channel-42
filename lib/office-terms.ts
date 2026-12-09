@@ -1,6 +1,9 @@
+import { supremeCourtJustices, supremeCourtOaths } from "./supreme-court.ts";
+
 export type OfficeTerm =
   | { kind: "elected"; start: string; end: string; source: string; note?: string }
-  | { kind: "appointed"; start: string; source: string; inOfficeBy?: boolean };
+  | { kind: "appointed"; start: string; source: string; inOfficeBy?: boolean }
+  | { kind: "judicial"; start: string; source: string };
 
 const city = "https://www.lakevillemn.gov/428/City-Council";
 const cityElection2022 = "https://electionresults.sos.mn.gov/results/Index?ErsElectionId=149&FipsCode=35180&scenario=LocalMunicipality&show=Go";
@@ -56,6 +59,9 @@ export const officeTerms: Record<string, OfficeTerm> = {
   "John Ratcliffe": appointed("2025-01-23", "https://www.cia.gov/stories/story/john-ratcliffe-sworn-in-as-cia-director"),
   "Jamieson Greer": appointed("2025-02-27", "https://ustr.gov/sites/default/files/files/Calendar%20Logs/Calendar%20Logs%202025/AJG%20Calendar%20Year-to-Date_Redacted.pdf#page=1", true),
   "Kelly Loeffler": appointed("2025-02-20", "https://legacy.sba.gov/article/2025/02/20/sba-administrator-kelly-loeffler-issues-statement"),
+  ...Object.fromEntries(supremeCourtJustices.map(({ name, swornIn }) => [
+    name, { kind: "judicial", start: swornIn, source: supremeCourtOaths } satisfies OfficeTerm,
+  ])),
 };
 
 const day = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
