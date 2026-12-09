@@ -43,7 +43,7 @@ function ExternalLink({ href, children }: { href: string; children: React.ReactN
 function Story({ headline, isRead, toggle, category }: { headline: Headline; isRead: boolean; toggle: () => void; category?: LocalTopic }) {
   return <article className={isRead ? "story is-read" : "story"}>
     <div className="story-copy">
-      <p className="source-line"><span>{headline.source}</span><span className="dot-separator" aria-hidden="true" />{headline.area}{category && <span className="headline-topic">{localTopicLabels[category]}</span>}</p>
+      <p className="source-line"><span>{headline.source}</span><span className="dot-separator" aria-hidden="true" />{headline.area}{category && <span className="headline-topic" data-local-topic={category}>{localTopicLabels[category]}</span>}</p>
       <h3><ExternalLink href={headline.url}>{headline.title}</ExternalLink></h3>
       <time dateTime={headline.date}>{headlineDate.format(new Date(headline.date))}</time>
     </div>
@@ -261,7 +261,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         {view === "local" && <fieldset className="local-topic-filters">
           <legend>Show topics</legend>
           <div className="local-topic-grid">
-            {localTopicOrder.map(topic => <label key={topic}>
+            {localTopicOrder.map(topic => <label key={topic} data-local-topic={topic}>
               <input type="checkbox" checked={localTopics[topic]} onChange={event => changeLocalTopic(topic, event.target.checked)} />
               <span>{localTopicLabels[topic]}</span>
             </label>)}
