@@ -13,6 +13,7 @@ import { representativePortraits } from "../lib/representative-portraits";
 import { judicialTenure, supremeCourtBiographies, supremeCourtJustices } from "../lib/supreme-court";
 import RepresentativeRole from "./representative-role";
 import UpcomingVotes, { upcomingVotesId } from "./upcoming-votes";
+import SupremeCourtWatch, { courtWatchId } from "./court-watch";
 import { formatOfficeDate, groupOfficeTermSources, officeTerms } from "../lib/office-terms";
 
 function Portrait({ name }: { name: string }) {
@@ -86,7 +87,8 @@ export default function Representatives() {
         <nav className="representatives-jump" aria-label="Jump to a government level">
           {representatives.map((group) => <a key={group.id} href={`${representativesFragment}-${group.id}`}>{group.title}</a>)}
           <a href={`${representativesFragment}-executive`}>Federal executive</a>
-          <a href={`${representativesFragment}-supreme-court`}>U.S. Supreme Court</a>
+          <a href={`${representativesFragment}-supreme-court`}>U.S. Supreme Court justices</a>
+          <a href={`#${courtWatchId}`}>U.S. Supreme Court cases</a>
         </nav>
         <p><strong>Current officeholders</strong> · Verified <time dateTime={representativesUpdated}>{representativesDateLabel}</time>. New terms start on different dates in January.</p>
         <p>Hover or tap an office title to see what it does. Party labels appear for partisan elected offices. DFL is Minnesota’s Democratic–Farmer–Labor Party.</p>
@@ -135,6 +137,7 @@ export default function Representatives() {
         </ul>
       </section>)}
     </RosterSection>
+    <SupremeCourtWatch />
     <RosterSection id="supreme-court" title="U.S. Supreme Court" people={supremeCourtJustices} initiallyOpen={false}>
       <p>The Court’s nine sitting justices are listed with the chief justice first, then by seniority.</p>
       <ul className="representatives-links">
