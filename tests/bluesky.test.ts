@@ -37,3 +37,31 @@ test("Dakota County posts need evidence they refer to Minnesota", () => {
   ] }, "DakotaCounty", now);
   assert.equal(results.length, 2);
 });
+
+test("Bluesky keeps attached photo thumbnails local and preserves alt text", () => {
+  const base = "https://cdn.bsky.app/img/";
+  const mime = "/plain/did:plc:example/bafyreia";
+  const thumbnail = base + "feed_thumbnail" + mime + "@jpeg";
+  const embed = { $type: "app.bsky.embed.images#view", images: [
+    { thumb: thumbnail, alt: "Snow over Lakeville" },
+    { thumb: "https://other.example/image.png", fullsize: base + "feed_fullsize" + mime + "b@png" },
+    { thumb: thumbnail, alt: "Duplicate" },
+    { thumb: thumbnail + "?query=1" },
+    { thumb: base + "feed_thumbnail" + mime + "c@jpeg" },
+  ] };
+  const result = parseBluesky({ posts: [
+    post("photos", "#Minnesota", { embed }),
+    post("media", "#Minnesota", { embed: { $type: "app.bsky.embed.recordWithMedia#view", media: embed } }),
+    post("external", "#Minnesota", { embed: { $type: "app.bsky.embed.external#view", external: { thumb: thumbnail } } }),
+    post("sensitive", "", {
+      record: { text: "#Minnesota", createdAt: "2026-12-09T19:00:00Z", labels: { values: [{ val: "porn" }] } }, embed,
+    }),
+  ] }, "Minnesota", now);
+  assert.equal(result.length, 3);
+  assert.deepEqual(result[0].images, [
+    { src: "/api/social-image?path=" + encodeURIComponent("/img/feed_thumbnail" + mime + "@jpeg"), alt: "Snow over Lakeville" },
+    { src: "/api/social-image?path=" + encodeURIComponent("/img/feed_thumbnail" + mime + "b@png"), alt: "Photo attached to Bluesky post" },
+  ]);
+  assert.deepEqual(result[1].images, result[0].images);
+  assert.equal(result[2].images, undefined);
+});
