@@ -199,7 +199,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
     <a href="#content" className="skip-link">Skip to content</a>
     <header>
       <div className="wrap masthead">
-        <img className="masthead-mark" src="/favicon.svg?v=station-flag" width={56} height={56} alt="" />
+        <img className="masthead-mark" src="/channel-42-wordmark.svg" width={56} height={56} alt="" />
         <div className="identity"><p className="eyebrow">Your local signal</p><h1>Channel 42</h1></div>
         <div className="masthead-actions">{view !== "social" && view !== "representatives" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh feeds"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
       </div>

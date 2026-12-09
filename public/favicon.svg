@@ -1,6 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Channel 42">
-  <path fill="#fffbf5" d="M4 10h43l13 13v17L46 54H4V44l5-5-5-5Z"/>
-  <path fill="#963c26" d="M60 40 46 54V49l14-14z"/>
-  <path fill="#542a21" fill-rule="evenodd" d="M22 18h7v16h4v6h-4v7h-7v-7H11v-6zm-4 16h4v-7z"/>
-  <path fill="#542a21" d="m35 23 5-5h10l5 5v8L42 41h12v6H35v-8l13-10v-5h-7v4h-6z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="42">
+  <style>
+    .ink { fill: #542a21; }
+    @media (prefers-color-scheme: dark) { .ink { fill: #fffbf5; } }
+  </style>
+  <g class="ink">
+    <path d="M23 5l6 4-2 6v22l5-2 2-4 1 4-6 8h-2v9l5 2-7 6-7-4 2-5v-8H6l-4-5 4-5L23 5zm-3 14L9 37l3 1h8z"/>
+    <path d="M50 5l8 4 4 7-1 8-6 7-15 12-2 3 6-2 10 3 5-3 3-6v9l-4 8-6 3-10-4-5 1-4 4 1-10 5-8 12-13 3-7-2-6-5-3-5 3-2 4 4 4-5 5-5-4-1-6 3-6z"/>
+  </g>
 </svg>
