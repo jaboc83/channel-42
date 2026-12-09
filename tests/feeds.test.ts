@@ -82,3 +82,13 @@ test("calendar keeps community events throughout the south metro and civic dates
   assert.equal(isLocalCalendarEvent({ ...council, area: "Lakeville" }), true);
   assert.equal(isLocalCalendarEvent({ ...council, kind: "community" }), true);
 });
+
+test("news includes exactly seven days of past headlines, not older or future stories", () => {
+  const [story] = parseNews(`<rss><item><title>A new shop opens</title>
+    <link>https://news.test/story</link><pubDate>Wed, 09 Dec 2026 20:00:00 GMT</pubDate></item></rss>`, newsSources[0]);
+  const base = new Date("2026-12-09T20:00:00Z");
+  const onEdge = { ...story, id: "edge", title: "Edge of weekly window", date: "2026-12-02T20:00:00Z" };
+  const tooOld = { ...story, id: "old", title: "Older than a week", date: "2026-12-02T19:59:59.999Z" };
+  const notYet = { ...story, id: "future", title: "Not published yet", date: "2026-12-09T20:01:00Z" };
+  assert.deepEqual(combineHeadlines([tooOld, onEdge, notYet, story], base), [story, onEdge]);
+});
