@@ -30,6 +30,42 @@ export const representativePortraits: Record<string, PortraitCredit> = {
     "credit": "City of Lakeville",
     "license": "Used with permission; all rights reserved"
   },
+  "Amber Cameron": {
+    "image": "/portraits/amber-cameron.webp",
+    "source": "https://www.isd194.org/district/school-board",
+    "credit": "Lakeville Area Schools (ISD 194)",
+    "license": "Used with permission; all rights reserved"
+  },
+  "Carly Anderson": {
+    "image": "/portraits/carly-anderson.webp",
+    "source": "https://www.isd194.org/district/school-board",
+    "credit": "Lakeville Area Schools (ISD 194)",
+    "license": "Used with permission; all rights reserved"
+  },
+  "Paul Carbone": {
+    "image": "/portraits/paul-carbone.webp",
+    "source": "https://www.isd194.org/district/school-board",
+    "credit": "Lakeville Area Schools (ISD 194)",
+    "license": "Used with permission; all rights reserved"
+  },
+  "Tony Reichenberger": {
+    "image": "/portraits/tony-reichenberger.webp",
+    "source": "https://www.isd194.org/district/school-board",
+    "credit": "Lakeville Area Schools (ISD 194)",
+    "license": "Used with permission; all rights reserved"
+  },
+  "Matt Swanson": {
+    "image": "/portraits/matt-swanson.webp",
+    "source": "https://www.isd194.org/district/school-board",
+    "credit": "Lakeville Area Schools (ISD 194)",
+    "license": "Used with permission; all rights reserved"
+  },
+  "Brian Thompson": {
+    "image": "/portraits/brian-thompson.webp",
+    "source": "https://www.isd194.org/district/school-board",
+    "credit": "Lakeville Area Schools (ISD 194)",
+    "license": "Used with permission; all rights reserved"
+  },
   "Zach Duckworth": {
     "image": "/portraits/zach-duckworth.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Minnesota_State_Senator_Zach_Duckworth.jpg",
