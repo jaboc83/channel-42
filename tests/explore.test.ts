@@ -28,9 +28,10 @@ test("the art and history directory flags access limits and includes a self-guid
 test("historical society programs have separate event dates and honor the selected calendar window", async () => {
   const result = await historyCalendar.load({ now: new Date("2026-12-18T12:00Z"), today: "2026-12-18", until: "2026-12-20" });
   assert.deepEqual([...new Set(result.map(event => event.day))], ["2026-12-18", "2026-12-19", "2026-12-20"]);
-  assert.equal(new Set(result.map(event => event.id)).size, 7);
-  assert.equal(result.filter(event => event.day === "2026-12-18").length, 5);
-  assert.ok(result.some(event => event.endApproximate && event.endTime === "12:30 PM"));
+  assert.equal(new Set(result.map(event => event.id)).size, 6);
+  assert.equal(result.filter(event => event.day === "2026-12-18").length, 4);
+  assert.ok(!result.some(event => event.day === "2026-12-18" && event.time === "11:30 AM"));
+  assert.ok(result.some(event => event.endApproximate && event.endTime === "2:00 PM"));
   assert.ok(result.every(event => matchesEventType(event, "history") && !matchesEventType(event, "food")));
   assert.ok(result.every(event => new URL(event.url).hostname === "dakotahistory.org"));
 });

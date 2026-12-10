@@ -7,15 +7,15 @@ type HistoryDate = Pick<CalendarEvent, "day" | "time" | "endTime" | "endApproxim
 
 // The Society's WordPress endpoint does not publish event dates as structured fields.
 // Review the official Upcoming list and the individual detail pages before changing these.
-export const historyDatesVerified = "2026-12-09";
+export const historyDatesVerified = "2026-12-10";
 const tourTimes = [
   ["11:30 AM", "12:30 PM"], ["1:00 PM", "2:00 PM"], ["2:30 PM", "3:30 PM"],
   ["4:00 PM", "5:00 PM"], ["5:30 PM", "6:30 PM"],
 ] as const;
 export const historyDates: readonly HistoryDate[] = [
   ...["2026-12-17", "2026-12-18"].flatMap(day =>
-    // The December 17 morning and 1 p.m. tours were listed as sold out when checked.
-    (day === "2026-12-17" ? tourTimes.slice(2) : tourTimes).map(([time, endTime]) => ({
+    // The organizer marks Dec. 17 at 11:30 and 1:00, and Dec. 18 at 11:30, sold out.
+    (day === "2026-12-17" ? tourTimes.slice(2) : tourTimes.slice(1)).map(([time, endTime]) => ({
       day, time, endTime, endApproximate: true, title: "Holiday Tours at LeDuc",
       venue: "LeDuc Historic Estate", area: "Hastings", slug: "dec-17-18-holiday-tours-at-leduc",
     }))),
