@@ -12,8 +12,6 @@ import { executiveCheckedAt, executiveDateLabel, executiveGroups, executiveSourc
 import { representativePortraits } from "../lib/representative-portraits";
 import { judicialTenure, supremeCourtBiographies, supremeCourtJustices } from "../lib/supreme-court";
 import RepresentativeRole from "./representative-role";
-import UpcomingVotes, { upcomingVotesId } from "./upcoming-votes";
-import SupremeCourtWatch, { courtWatchId } from "./court-watch";
 import { formatOfficeDate, groupOfficeTermSources, officeTerms } from "../lib/office-terms";
 
 function Portrait({ name }: { name: string }) {
@@ -74,12 +72,11 @@ function RosterSection({ id, title, people, initiallyOpen = true, children }: {
 
 export default function Representatives() {
   return <section className="representatives-view" id="representatives" aria-labelledby="representatives-title">
-    <div className="section-title representatives-heading representatives-heading-with-votes">
+    <div className="section-title representatives-heading">
       <div>
         <h2 id="representatives-title">Your representatives</h2>
         <p>Lakeville · MN House 57B · ISD 194</p>
       </div>
-      <a className="vote-shortcut" href={`#${upcomingVotesId}`}>Upcoming votes</a>
     </div>
     <details className="representatives-tools">
       <summary>Jump to a section or find your district</summary>
@@ -88,7 +85,6 @@ export default function Representatives() {
           {representatives.map((group) => <a key={group.id} href={`${representativesFragment}-${group.id}`}>{group.title}</a>)}
           <a href={`${representativesFragment}-executive`}>Federal executive</a>
           <a href={`${representativesFragment}-supreme-court`}>U.S. Supreme Court justices</a>
-          <a href={`#${courtWatchId}`}>U.S. Supreme Court cases</a>
         </nav>
         <p><strong>Current officeholders</strong> · Verified <time dateTime={representativesUpdated}>{representativesDateLabel}</time>. New terms start on different dates in January.</p>
         <p>Hover or tap an office title to see what it does. Party labels appear for partisan elected offices. DFL is Minnesota’s Democratic–Farmer–Labor Party.</p>
@@ -120,7 +116,6 @@ export default function Representatives() {
         </ul>
       </div>
     </RosterSection>)}
-    <UpcomingVotes />
     <RosterSection id="executive" title="Federal executive" people={executiveGroups.flatMap((group) => group.officials)} initiallyOpen={false}>
       <p>Current officeholders · Verified <time dateTime={executiveCheckedAt}>{executiveDateLabel}</time>.</p>
       <ul className="representatives-links">{executiveSources.map((link) => <li key={link.href}><OfficialLink link={link} /></li>)}</ul>
@@ -137,7 +132,6 @@ export default function Representatives() {
         </ul>
       </section>)}
     </RosterSection>
-    <SupremeCourtWatch />
     <RosterSection id="supreme-court" title="U.S. Supreme Court" people={supremeCourtJustices} initiallyOpen={false}>
       <p>The Court’s nine sitting justices are listed with the chief justice first, then by seniority.</p>
       <ul className="representatives-links">

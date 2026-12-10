@@ -4,8 +4,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { courtCalendar, courtDay, courtDocket, courtOpinions, courtOrders, courtTranscripts, docketLink, type CourtList, type CourtWatch } from "../lib/court-watch";
 import { courtCalendarChecked, courtTopics, januaryCalendar, scheduledCases } from "../lib/court-watch-topics";
 import snapshot from "../lib/court-watch-snapshot.json";
+import { courtWatchId, governmentTarget } from "../lib/government-navigation";
 
-export const courtWatchId = "representatives-court-cases";
 const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 function CourtDate({ day }: { day: string }) {
@@ -49,7 +49,7 @@ export default function SupremeCourtWatch() {
   useEffect(() => {
     setToday(courtDay(new Date()));
     const fromHash = () => {
-      if (window.location.hash !== `#${courtWatchId}`) return;
+      if (governmentTarget(window.location.hash) !== "court") return;
       setOpen(true);
       requestAnimationFrame(() => document.getElementById(courtWatchId)?.scrollIntoView());
     };
