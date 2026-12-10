@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Menu, RotateCw, X } from "lucide-react";
+import { CalendarPlus, Check, ChevronLeft, ChevronRight, Menu, RotateCw, X } from "lucide-react";
 import { centralDay, centralZone, headlineLookbackDays, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
 import { metroEventLabel } from "../lib/sources";
+import { eventGoogleCalendarUrl } from "../lib/event-calendar-link";
 import { defaultLocalTopics, localTopicFor, localTopicLabels, localTopicOrder, matchesLocalTopics, readLocalTopicPrefs, type LocalTopic, type LocalTopicFilter, type LocalTopics } from "../lib/local-topics";
 import { eventWindowEnd, isInsideEventRange, matchesEventType } from "../lib/featured-calendar";
 import { foodFragment } from "../lib/food";
@@ -69,6 +70,7 @@ function EventList({ events }: { events: CalendarEvent[] }) {
     <h3><time dateTime={day}>{longDate.format(dateFromDay(day))}</time></h3>
     {entries.map((event) => {
       const locationLabel = event.area === "Northfield" ? "Northfield" : metroEventLabel(event.area);
+      const calendarUrl = eventGoogleCalendarUrl(event);
       return <article className="event-row" key={event.id}>
       <strong className="event-time">{event.time ?? "See details"}</strong>
       <div><div className="event-heading">
@@ -79,6 +81,10 @@ function EventList({ events }: { events: CalendarEvent[] }) {
         {event.kind === "market" && <span className="event-tag" data-tag="market">Farmers market</span>}
       </div>
       <p>{event.venue || event.area} <span aria-hidden="true">·</span> {event.source}</p></div>
+      {calendarUrl && <a className="icon-button event-calendar-add" href={calendarUrl} target="_blank" rel="noreferrer"
+        title="Add to Google Calendar" aria-label={`Add ${event.title} to Google Calendar`}>
+        <CalendarPlus size={18} aria-hidden="true" />
+      </a>}
     </article>;
     })}
   </section>)}</div>;
@@ -278,7 +284,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
       <nav className="wrap navigation" id="channel-sections" aria-label="Sections" data-expanded={menuOpen}>
         <div className="navigation-items">
           {views.map(item => <button key={item.id} type="button" aria-current={view === item.id ? "page" : undefined} onClick={() => choose(item.id)}>
-            {item.id === "events" && <CalendarDays size={15} aria-hidden="true" />}{item.label}
+            {item.label}
           </button>)}
         </div>
       </nav>

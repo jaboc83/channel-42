@@ -9,6 +9,7 @@ export type Headline = {
 };
 export type CalendarEvent = {
   id: string; title: string; url: string; day: string; time?: string;
+  startsAt?: string; endsAt?: string; endDay?: string;
   area: string; source: string; venue?: string; kind: "library" | "civic" | "community" | "sports" | "music" | "opening" | "market" | "history";
 };
 export type FeedStatus = { id: string; name: string; homepage: string; state: "live" | "cached" | "unavailable"; count: number; coverage?: "verified-list" };
@@ -184,7 +185,15 @@ export function parseEvents(body: string, source: EventSource): CalendarEvent[] 
     const instant = utc ? new Date(`${isoDay}T${hours}:${minutes}:${seconds}Z`) : undefined;
     if (instant && !Number.isFinite(+instant)) continue;
     const time = instant ? centralClock.format(instant) : hours ? `${Number(hours) % 12 || 12}:${minutes} ${Number(hours) < 12 ? "AM" : "PM"}` : undefined;
-    events.push({ id: `${url}|${start[0]}`, title, url, day: instant ? centralDay(instant) : isoDay, time, venue, area: source.area, source: source.name, kind });
+    const end = fields.get("DTEND")?.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
+    const endDay = end ? `${end[1]}-${end[2]}-${end[3]}` : undefined;
+    const endUtc = end?.[7] ? new Date(`${endDay}T${end[4]}:${end[5]}:${end[6]}Z`) : undefined;
+    events.push({
+      id: `${url}|${start[0]}`, title, url, day: instant ? centralDay(instant) : isoDay, time, venue, area: source.area, source: source.name, kind,
+      ...(instant ? { startsAt: instant.toISOString() } : {}),
+      ...(endUtc && Number.isFinite(+endUtc) ? { endsAt: endUtc.toISOString() } : {}),
+      ...(!hours && endDay && !end?.[4] ? { endDay } : {}),
+    });
   }
   return events;
 }
