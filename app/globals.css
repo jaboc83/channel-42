@@ -143,3 +143,6 @@ footer{padding:1.6rem 0;color:var(--muted);font-size:.86rem}.skip-link{position:
 .bill-source-guide{margin:.45rem 0}.bill-source-guide summary{color:var(--accent);font-weight:650;cursor:pointer}.bill-source-guide p,.bill-source-guide ul{font-size:.92rem}
 
 .government-jump{margin:.55rem 0 .8rem}.government-jump a{display:inline-flex;align-items:center;min-height:44px}
+
+.event-tag[data-tag=history]{color:#563667;background:#f1e8f5;border-color:#c6a8cf}
+@media(prefers-color-scheme:dark){.event-tag[data-tag=history]{color:#efd3f5;background:#46304c;border-color:#87618e}}

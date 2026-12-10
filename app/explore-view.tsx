@@ -1,0 +1,39 @@
+import { ArrowUpRight, Landmark, LibraryBig, Ticket } from "lucide-react";
+import { exploreGroups, historyCalendarLink } from "../lib/explore";
+import "./explore-view.css";
+
+const groupIcons = { history: Landmark, make: LibraryBig, borrow: Ticket } as const;
+
+export default function ExploreView() {
+  return <section id="explore" className="explore-view" aria-labelledby="explore-title">
+    <div className="section-title"><div>
+      <p className="eyebrow">On your own schedule</p>
+      <h2 id="explore-title">Explore</h2>
+      <p>Local places to visit and library perks worth knowing about.</p>
+    </div></div>
+    {exploreGroups.map(group => {
+      const Icon = groupIcons[group.id as keyof typeof groupIcons];
+      const heading = `explore-${group.id}-title`;
+      return <section className="explore-group" key={group.id} aria-labelledby={heading}>
+        <h3 id={heading}><Icon size={19} aria-hidden="true" />{group.title}</h3>
+        <ul className="explore-grid">
+          {group.cards.map(card => <li className="explore-card" key={card.title}>
+            <p className="explore-location">{card.location}</p>
+            <h4>{card.title}</h4>
+            <p className="explore-access">{card.access}</p>
+            <p className="explore-description">{card.description}</p>
+            <ul className="explore-links" aria-label={`Links for ${card.title}`}>
+              {card.links.map(link => <li key={link.href}>
+                <a href={link.href} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={13} aria-hidden="true" /></a>
+              </li>)}
+            </ul>
+          </li>)}
+        </ul>
+        {group.id === "history" && <p className="explore-calendar-note">
+          Looking for a scheduled program? See <a href="#events">Events</a> or the{" "}
+          <a href={historyCalendarLink.href} target="_blank" rel="noreferrer">historical society’s full calendar</a>.
+        </p>}
+      </section>;
+    })}
+  </section>;
+}

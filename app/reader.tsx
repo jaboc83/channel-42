@@ -14,11 +14,13 @@ import SourceDirectoryDialog from "./source-directory-dialog";
 import SocialFeed from "./social-feed";
 import Representatives, { representativesFragment } from "./representatives";
 import GovernmentView from "./government-view";
+import ExploreView from "./explore-view";
+import { exploreFragment, historyCalendarLink } from "../lib/explore";
 import { governmentFragment, governmentTarget } from "../lib/government-navigation";
 
-type View = "local" | "food" | "shops" | "events" | "state" | "social" | "representatives" | "government";
+type View = "local" | "food" | "shops" | "events" | "explore" | "state" | "social" | "representatives" | "government";
 const views: { id: View; label: string }[] = [
-  { id: "local", label: "Local" }, { id: "food", label: "Food" }, { id: "shops", label: "Shops" }, { id: "events", label: "Events" },
+  { id: "local", label: "Local" }, { id: "food", label: "Food" }, { id: "shops", label: "Shops" }, { id: "events", label: "Events" }, { id: "explore", label: "Explore" },
   { id: "state", label: "Minnesota" }, { id: "representatives", label: "Representatives" }, { id: "government", label: "Government" },
   { id: "social", label: "Bluesky" },
 ];
@@ -73,6 +75,7 @@ function EventList({ events }: { events: CalendarEvent[] }) {
         <h4><ExternalLink href={event.url}>{event.title}</ExternalLink></h4>
         {locationLabel && <span className="event-tag" data-tag={locationLabel} title={event.area} aria-label={event.area}>{locationLabel}</span>}
         {event.kind === "opening" && <span className="event-tag" data-tag="opening">Planned opening</span>}
+        {event.kind === "history" && <span className="event-tag" data-tag="history">Local history</span>}
         {event.kind === "market" && <span className="event-tag" data-tag="market">Farmers market</span>}
       </div>
       <p>{event.venue || event.area} <span aria-hidden="true">·</span> {event.source}</p></div>
@@ -106,13 +109,14 @@ function Calendar({ events, today }: { events: CalendarEvent[]; today: string })
   const jump = (delta: number) => { setMonth(monthAt(month, delta)); setDay(""); };
   return <section id="events" aria-labelledby="events-title">
     <div className="section-title"><div><p className="eyebrow">Make a plan</p><h2 id="events-title">Events calendar</h2>
-      <p>Local events, home games, selected Minnesota Orchestra performances, farmers markets, and planned restaurant openings. MPLS and STP mark Minneapolis and St. Paul. Times are Central.</p>
+      <p>Local events, home games, selected Minnesota Orchestra performances, historical society programs, farmers markets, and planned restaurant openings. MPLS and STP mark Minneapolis and St. Paul. Times are Central.</p>
     </div></div>
     <div className="event-filters">
       <label className="select-label">Event type<select value={group} onChange={(e) => { setGroup(e.target.value); setDay(""); }}>
         <option value="all">All events</option>
         <option value="community">Community events</option>
         <option value="library">Library programs</option>
+        <option value="history">Local history</option>
         <option value="civic">Lakeville civic meetings</option>
         <option value="sports">Sports</option>
         <option value="music">Orchestra</option>
@@ -151,6 +155,7 @@ function Calendar({ events, today }: { events: CalendarEvent[]; today: string })
     </div>
     <div className="agenda-title"><h3>{day ? longDate.format(dateFromDay(day)) : hasRange ? "Events in your date range" : "Upcoming this month"}</h3>{day && <button className="text-button" type="button" onClick={() => setDay("")}>{hasRange ? "Show full range" : "Show whole month"}</button>}</div>
     {!agenda.length ? <p className="empty">No events from these sources for this selection.</p> : <EventList events={agenda} />}
+    {group === "history" && <p className="calendar-links">Selected dates. Check the <ExternalLink href={historyCalendarLink.href}>historical society’s official calendar</ExternalLink> for openings and changes, or <a href={exploreFragment}>find historic sites in Explore</a>.</p>}
   </section>;
 }
 export default function Reader({ initialBrief }: { initialBrief: Brief }) {
@@ -187,6 +192,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
       else if (hash === shopsFragment) setView("shops");
       else if (hash === foodFragment) setView("food");
       else if (hash === eventsFragment) setView("events");
+      else if (hash === exploreFragment) setView("explore");
     };
     window.addEventListener("hashchange", selectFromFragment);
     const storage = window.setTimeout(() => {
@@ -217,8 +223,8 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   };
   const choose = (id: View) => {
     if (menuOpen) closeMenu();
-    if (id === "government" || id === "shops" || id === "events" || id === "food" || id === "representatives" || window.location.hash === eventsFragment || window.location.hash === foodFragment || window.location.hash === shopsFragment || isRepresentativesFragment(window.location.hash) || governmentTarget(window.location.hash)) {
-      const suffix = id === "government" ? governmentFragment : id === "representatives" ? representativesFragment : id === "food" ? foodFragment : id === "shops" ? shopsFragment : id === "events" ? eventsFragment : "";
+    if (id === "government" || id === "shops" || id === "events" || id === "explore" || id === "food" || id === "representatives" || window.location.hash === eventsFragment || window.location.hash === exploreFragment || window.location.hash === foodFragment || window.location.hash === shopsFragment || isRepresentativesFragment(window.location.hash) || governmentTarget(window.location.hash)) {
+      const suffix = id === "government" ? governmentFragment : id === "representatives" ? representativesFragment : id === "food" ? foodFragment : id === "shops" ? shopsFragment : id === "events" ? eventsFragment : id === "explore" ? exploreFragment : "";
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + suffix);
     }
     setView(id); setSource("all"); setLimit(20);
@@ -267,7 +273,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
             <img src="/channel-42-wordmark.svg" width={48} height={48} alt="42" />
           </h1>
         </div>
-        <div className="masthead-actions">{view !== "social" && view !== "representatives" && view !== "government" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh feeds"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
+        <div className="masthead-actions">{view !== "social" && view !== "representatives" && view !== "government" && view !== "explore" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh feeds"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
       </div>
       <nav className="wrap navigation" id="channel-sections" aria-label="Sections" data-expanded={menuOpen}>
         <div className="navigation-items">
@@ -278,7 +284,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
       </nav>
     </header>
     <main className="wrap" id="content">
-      {view !== "social" && view !== "representatives" && view !== "government" && <div className="status-bar" role="status">
+      {view !== "social" && view !== "representatives" && view !== "government" && view !== "explore" && <div className="status-bar" role="status">
         {loading ? "Checking feeds…" : failed ? "Couldn’t refresh the feeds. Use Refresh to try again." : brief ? `Checked at ${checkedFormat.format(new Date(brief.checkedAt))} Central` : ""}
         {!loading && unavailable > 0 && <span>{unavailable} {unavailable === 1 ? "source needs" : "sources need"} a retry</span>}
       </div>}
@@ -305,6 +311,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
       {view === "food" && <FoodView entries={brief?.food ?? []} />}
       {view === "shops" && <ShopsView entries={brief?.shops ?? []} />}
       {view === "events" && <Calendar events={brief?.events ?? []} today={today} />}
+      {view === "explore" && <ExploreView />}
       {view === "social" && <SocialFeed />}
       {view === "representatives" && <Representatives />}
       {view === "government" && <GovernmentView />}

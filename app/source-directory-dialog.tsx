@@ -6,6 +6,7 @@ import { northfieldFoodSource } from "../lib/food";
 import { shopsEditorialSources } from "../lib/shops";
 import type { Brief, FeedStatus } from "../lib/feed-model";
 import { calendarSources, extraLinks, newsSources, patchLinks } from "../lib/sources";
+import { exploreChecked, exploreSources } from "../lib/explore";
 import "./source-directory-dialog.css";
 
 const feedStatus: Record<FeedStatus["state"], string> = {
@@ -65,7 +66,7 @@ export default function SourceDirectoryDialog({ brief }: { brief?: Brief }) {
           })}</ul>
         </section>
         {!!scheduleSources.length && <section className="directory">
-          <h3>Sports, orchestra, and farmers market schedules</h3>
+          <h3>Sports, orchestra, farmers markets &amp; local history</h3>
           <ul>{scheduleSources.map(source => <li key={source.id}>
             <SourceLink href={source.homepage}>{source.name}</SourceLink>
             <span>{source.coverage === "verified-list" ? "Selected verified dates" : feedStatus[source.state]}</span>
@@ -78,6 +79,11 @@ export default function SourceDirectoryDialog({ brief }: { brief?: Brief }) {
             <SourceLink href={northfieldFoodSource.homepage}>{northfieldFoodSource.name} · Northfield</SourceLink>
             <span>{northfieldFoodStatus ? feedStatus[northfieldFoodStatus] : "Restaurant and shop coverage"}</span>
           </li>{shopsEditorialSources.map(source => <li key={source.href}><SourceLink href={source.href}>{source.name}</SourceLink><span>Reviewed periodically</span></li>)}</ul>
+        </section>
+        <section className="directory">
+          <h3>Explore</h3>
+          <p>Curated from official organizations, not pulled from a live feed. Last checked <time dateTime={exploreChecked}>{exploreChecked}</time>.</p>
+          <ul>{exploreSources.map(source => <li key={source.href}><SourceLink href={source.href}>{source.label}</SourceLink></li>)}</ul>
         </section>
         <section className="directory">
           <h3>More local calendars &amp; updates</h3>
