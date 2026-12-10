@@ -6,7 +6,8 @@ export type ShopEntry = {
   city: string;
   category?: string;
   address?: string;
-  kind: "opened" | "closed";
+  kind: "opened" | "closed" | "moved";
+  corroboration?: { label: string; href: string };
   day: string;
   dateBasis: "actual" | "reported";
   source: string;
@@ -16,11 +17,36 @@ export type ShopEntry = {
 export const shopsLookbackMonths = 6;
 export const shopsFragment = "#shops";
 
+export const shopsEditorialSources = [
+  { name: "Lakeville’s Thrive business newsletter", href: "https://www.lakevillemn.gov/189/Economic-Development-News" },
+  { name: "Lakeville Chamber of Commerce", href: "https://business.lakevillechamber.org/events/" },
+  { name: "Bring Me The News · Store closings", href: "https://bringmethenews.com/tag/twin-cities-store-closings" },
+  { name: "West St. Paul Reader", href: "https://weststpaulreader.com/" },
+] as const;
+
 export const shopRoster: readonly ShopEntry[] = [{
   title: "Borrowed Blooms", city: "Lakeville", category: "Flowers & artisan gifts",
   address: "7692 160th St W, Lakeville, MN 55044",
   kind: "opened", day: "2026-11-30", dateBasis: "reported",
   source: "South Metro Scoop", href: "https://www.southmetroscoop.com/blog/borrowed-blooms-lakeville-wood-flowers",
+}, {
+  title: "Foxwell Studio x Shoppe", city: "Edina", category: "Home goods & design",
+  address: "3615 Galleria, Edina, MN 55435",
+  kind: "moved", day: "2026-10-03", dateBasis: "actual",
+  source: "Galleria", href: "https://www.galleriaedina.com/october-pov-2026",
+  corroboration: { label: "Current shop and hours", href: "https://www.thefoxwell.com/visit" },
+}, {
+  title: "The Fitting Room", city: "Edina", category: "Clothing by Minnesota designers",
+  address: "5037 France Ave S, Edina, MN",
+  kind: "moved", day: "2026-10-13", dateBasis: "reported",
+  source: "Twin Cities Style & Shopping", href: "https://jahnapeloquin.substack.com/p/twin-cities-style-and-shopping-101326101926",
+  corroboration: { label: "Current shop and hours", href: "https://www.thefittingroommpls.com/contact" },
+}, {
+  title: "OneTen Cycles", city: "Mendota Heights", category: "Bicycles & repair",
+  address: "1040 Dakota Dr, Mendota Heights, MN 55120",
+  kind: "closed", day: "2026-07-03", dateBasis: "reported",
+  source: "West St. Paul Reader", href: "https://weststpaulreader.com/2026/07/03/one-ten-cycles-closing/",
+  corroboration: { label: "Store liquidation", href: "https://www.k-bid.com/auction/65787" },
 }];
 
 const retail = /\b(?:bookstore|bookshop|boutique|florist|(?:book|gift|flower|record|comic|bike|bicycle|antique|thrift|consignment|hobby|craft|yarn|fabric|toy|clothing|furniture|jewelry|hardware|grocery|specialty retail) (?:shop|store))s?\b/i;
