@@ -146,3 +146,8 @@ footer{padding:1.6rem 0;color:var(--muted);font-size:.86rem}.skip-link{position:
 
 .event-tag[data-tag=history]{color:#563667;background:#f1e8f5;border-color:#c6a8cf}
 @media(prefers-color-scheme:dark){.event-tag[data-tag=history]{color:#efd3f5;background:#46304c;border-color:#87618e}}
+
+.event-row:has(.event-calendar-add){grid-template-columns:5.5rem minmax(0,1fr) auto;align-items:start}
+.event-calendar-add{min-width:44px;min-height:44px;padding:0;text-decoration:none}
+.event-calendar-add:hover{background:var(--tint)}
+@media(max-width:540px){.event-row:has(.event-calendar-add){grid-template-columns:4rem minmax(0,1fr) auto;gap:.42rem;padding-inline:.42rem}}
