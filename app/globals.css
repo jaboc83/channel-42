@@ -151,3 +151,5 @@ footer{padding:1.6rem 0;color:var(--muted);font-size:.86rem}.skip-link{position:
 .event-calendar-add{min-width:44px;min-height:44px;padding:0;text-decoration:none}
 .event-calendar-add:hover{background:var(--tint)}
 @media(max-width:540px){.event-row:has(.event-calendar-add){grid-template-columns:4rem minmax(0,1fr) auto;gap:.42rem;padding-inline:.42rem}}
+
+.event-end-time{display:block;font-weight:500;font-size:.74rem;line-height:1.25;margin-block-start:.1rem}

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarPlus, Check, ChevronLeft, ChevronRight, Menu, RotateCw, X } from "lucide-react";
 import { centralDay, centralZone, headlineLookbackDays, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
 import { metroEventLabel } from "../lib/sources";
-import { eventGoogleCalendarUrl } from "../lib/event-calendar-link";
+import { eventEndLabel, eventGoogleCalendarUrl } from "../lib/event-calendar-link";
 import { defaultLocalTopics, localTopicFor, localTopicLabels, localTopicOrder, matchesLocalTopics, readLocalTopicPrefs, type LocalTopic, type LocalTopicFilter, type LocalTopics } from "../lib/local-topics";
 import { eventWindowEnd, isInsideEventRange, matchesEventType } from "../lib/featured-calendar";
 import { foodFragment } from "../lib/food";
@@ -72,8 +72,9 @@ function EventList({ events }: { events: CalendarEvent[] }) {
     {entries.map((event) => {
       const locationLabel = event.area === "Northfield" ? "Northfield" : metroEventLabel(event.area);
       const calendarUrl = eventGoogleCalendarUrl(event);
+      const endLabel = eventEndLabel(event);
       return <article className="event-row" key={event.id}>
-      <strong className="event-time">{event.time ?? "See details"}</strong>
+      <strong className="event-time">{event.time ?? "See details"}{endLabel && <span className="event-end-time">to {endLabel}</span>}</strong>
       <div><div className="event-heading">
         <h4><ExternalLink href={event.url}>{event.title}</ExternalLink></h4>
         {locationLabel && <span className="event-tag" data-tag={locationLabel} title={event.area} aria-label={event.area}>{locationLabel}</span>}

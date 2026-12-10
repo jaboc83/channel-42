@@ -1,49 +1,46 @@
-import { centralZone, type CalendarEvent } from "./feed-model.ts";
+import { centralDay, type CalendarEvent } from "./feed-model.ts";
+import { centralZone, centralWallTime, isEventDay } from "./event-time.ts";
 
-type EventTiming = Pick<CalendarEvent, "day" | "time" | "kind" | "startsAt" | "endsAt" | "endDay">;
-const partsFormatter = new Intl.DateTimeFormat("en-CA", {
-  timeZone: centralZone, year: "numeric", month: "2-digit", day: "2-digit",
-  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
-});
+type EventTiming = Pick<CalendarEvent, "day" | "time" | "kind" | "startsAt" | "endsAt" | "endDay" | "endTime" | "endApproximate">;
 const utcString = (date: Date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
 const dateString = (day: string) => day.replace(/-/g, "");
-const dateOnly = (day: string) => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
-  const date = new Date(day + "T00:00:00Z");
-  return Number.isFinite(+date) && date.toISOString().slice(0, 10) === day;
-};
 const hasZone = (time: string | undefined): time is string =>
   !!time && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/i.test(time) && Number.isFinite(Date.parse(time));
+const endClock = new Intl.DateTimeFormat("en-US", { timeZone: centralZone, hour: "numeric", minute: "2-digit" });
+const endDate = new Intl.DateTimeFormat("en-US", { timeZone: centralZone, month: "short", day: "numeric" });
 
-function centralWallTime(day: string, time: string | undefined): Date | undefined {
-  const clock = time?.match(/^(1[0-2]|0?[1-9]):([0-5]\d)\s*([AP]M)$/i);
-  if (!clock) return;
-  const [, hour, minutes, suffix] = clock;
-  const hour24 = (Number(hour) % 12) + (suffix.toUpperCase() === "PM" ? 12 : 0);
-  const target = Date.parse(`${day}T${String(hour24).padStart(2, "0")}:${minutes}:00Z`);
-  let candidate = target;
-  for (let i = 0; i < 4; i++) {
-    const parts = Object.fromEntries(partsFormatter.formatToParts(candidate).map(({ type, value }) => [type, value]));
-    const wall = Date.parse(`${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}Z`);
-    const delta = target - wall;
-    if (!delta) return new Date(candidate);
-    candidate += delta;
-  }
+function eventStart(event: EventTiming) {
+  if (!isEventDay(event.day)) return;
+  return hasZone(event.startsAt) ? new Date(event.startsAt) : centralWallTime(event.day, event.time);
+}
+
+function publishedEnd(event: EventTiming, start: Date) {
+  const value = hasZone(event.endsAt) ? new Date(event.endsAt) : centralWallTime(event.day, event.endTime);
+  if (value && +value > +start) return value;
+}
+
+export function eventEndLabel(event: EventTiming) {
+  const start = eventStart(event);
+  const end = start && publishedEnd(event, start);
+  if (!end) return;
+  const day = centralDay(end) === event.day ? "" : `${endDate.format(end)} `;
+  return `${event.endApproximate ? "about " : ""}${day}${endClock.format(end)}`;
 }
 
 export function eventCalendarDates(event: EventTiming): { dates: string; note?: string } | undefined {
-  if (!dateOnly(event.day)) return;
-  const start = hasZone(event.startsAt) ? new Date(event.startsAt) : centralWallTime(event.day, event.time);
+  if (!isEventDay(event.day)) return;
+  const start = eventStart(event);
   if (!start) {
-    const exclusive = event.endDay && dateOnly(event.endDay) && event.endDay > event.day ? event.endDay
+    const exclusive = event.endDay && isEventDay(event.endDay) && event.endDay > event.day ? event.endDay
       : new Date(Date.parse(event.day + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
     return { dates: `${dateString(event.day)}/${dateString(exclusive)}`,
       note: "Saved as an all-day reminder. Check the source for times and availability." };
   }
-  const exactEnd = hasZone(event.endsAt) && Date.parse(event.endsAt) > +start ? new Date(event.endsAt) : undefined;
+  const exactEnd = publishedEnd(event, start);
   const minutes = event.kind === "sports" ? 150 : 60;
   return { dates: `${utcString(start)}/${utcString(exactEnd ?? new Date(+start + minutes * 60000))}`,
-    ...(exactEnd ? {} : { note: "The end time is an estimate. Check the official listing for changes." }) };
+    ...(exactEnd ? (event.endApproximate ? { note: "The organizer lists an approximate duration. Check the official listing for changes." } : {})
+      : { note: "The end time is an estimate. Check the official listing for changes." }) };
 }
 
 export function eventGoogleCalendarUrl(event: CalendarEvent): string | undefined {

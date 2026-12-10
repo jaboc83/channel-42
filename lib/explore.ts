@@ -12,9 +12,10 @@ type ExploreCard = {
   location: string;
   access: string;
   description: string;
+  amenities?: readonly string[];
   links: readonly [GuideLink, ...GuideLink[]];
 };
-export type ExploreGroupId = "history" | "art" | "make" | "borrow";
+export type ExploreGroupId = "history" | "art" | "parks" | "make" | "borrow";
 type ExploreGroup = { id: ExploreGroupId; title: string; cards: readonly ExploreCard[] };
 
 const library = "https://dakotacountymn.gov/library/services";
@@ -67,6 +68,41 @@ export const exploreGroups: readonly ExploreGroup[] = [
     ],
   },
   {
+    id: "parks", title: "Parks & zoos", cards: [
+      { title: "Antlers Park", location: "Lakeville · 20141 Ipava Ave.", access: "Free park · Seasonal swimming",
+        description: "On the east side of Lake Marion. The city lists accessible beach access and an accessible playground. Check beach status before swimming.",
+        amenities: ["Swimming beach", "Accessible playground", "Fishing", "Bike & walking trails", "Picnic shelters", "Restrooms"],
+        links: [{ label: "Park amenities and hours", href: "https://lakevillemn.gov/1290/Antlers-Park" }] },
+      { title: "Casperson Park", location: "Lakeville · 19720 Juno Trail", access: "Free park",
+        description: "A Lake Marion stop for fishing, getting on the water, or connecting to the Lake Marion Greenway.",
+        amenities: ["Boat launch", "Fishing pier", "Playground", "Bike & walking trails", "Picnic shelters", "Restrooms"],
+        links: [{ label: "Park and boat launch details", href: "https://www.lakevillemn.gov/1292/Casperson-Park" }] },
+      { title: "Ritter Farm Park", location: "Lakeville · 19300 Ritter Trail", access: "Free park · Check trail conditions",
+        description: "Wooded trails and former farmland to explore. Follow posted rules for shared and designated routes.",
+        amenities: ["Hiking trails", "Cross-country skiing", "Horse trails", "Fishing", "Portable restrooms"],
+        links: [{ label: "Park and trail information", href: "https://www.lakevillemn.gov/1295/Ritter-Farm-Park" }] },
+      { title: "Lebanon Hills Regional Park", location: "Eagan · Visitor Center trailhead", access: "Free entry · Some activities cost extra",
+        description: "Start at the Visitor Center for maps and seasonal gear rentals. Swimming is seasonal, and cross-country skiing has a separate trail fee.",
+        amenities: ["Hiking", "Swimming beach", "Paddling", "Snowshoe rentals", "Fishing gear loans", "Restrooms"],
+        links: [{ label: "Visitor Center and rentals", href: "https://dakotacountymn.gov/parks/parks-trails/lebanon-hills/visitor-center" },
+          { label: "Park and trail conditions", href: "https://dakotacountymn.gov/parks/parks-trails/trail-conditions" }] },
+      { title: "Whitetail Woods Regional Park", location: "Farmington · 17100 Station Trail", access: "Free entry · Cabin reservations extra",
+        description: "Explore the trails and let kids climb and play at Fawn Crossing. For an overnight visit, reserve a camper cabin.",
+        amenities: ["Hiking", "Nature play area", "Picnic shelter", "Camper cabins"],
+        links: [{ label: "Park amenities and maps", href: "https://dakotacountymn.gov/parks/parks-trails/whitetail-woods" },
+          { label: "Camper cabin information", href: "https://dakotacountymn.gov/parks/parks-trails/whitetail-woods/camper-cabins" }] },
+      { title: "Minnesota Zoo", location: "Apple Valley", access: "Online tickets required for general admission",
+        description: "Visit the indoor Tropics Trail and Discovery Bay, or try the outdoor Treetop Trail when weather permits.",
+        amenities: ["Indoor exhibits", "Outdoor trails", "Treetop Trail", "Food service"],
+        links: [{ label: "Hours and tickets", href: "https://mnzoo.org/plan-a-visit-2/" },
+          { label: "Exhibits and trails", href: "https://mnzoo.org/trails/" }] },
+      { title: "Como Park Zoo & Conservatory", location: "St. Paul", access: "Free admission · Donations welcome",
+        description: "Pair the zoo’s animal exhibits with indoor gardens at the Marjorie McNeely Conservatory. Check the two facilities’ hours before going.",
+        amenities: ["Zoo exhibits", "Indoor conservatory", "Wheelchair and scooter rentals"],
+        links: [{ label: "Visitor map and hours", href: "https://comozooconservatory.org/visitors/visitor-map-hours/" }] },
+    ],
+  },
+  {
     id: "make", title: "Make something", cards: [
       { title: "Sew at the library", location: "Lakeville · Heritage Library", access: "Reserve equipment",
         description: "Use an iLAB sewing machine or serger to mend clothes or work on a project. Bring your own fabric and thread.",
@@ -98,6 +134,10 @@ export const exploreSources = [
   { label: "Ames Center Art Gallery", href: "https://www.ames-center.com/p/art-gallery" },
   { label: "Northfield Arts Guild galleries", href: "https://northfieldartsguild.org/arts/visual-arts-2/galleries/main/" },
   { label: "Caponi Art Park", href: "https://www.caponiartpark.org/visit/contact/" },
+  { label: "Lakeville city parks and amenities", href: "https://www.lakevillemn.gov/1291/City-Parks-and-Park-Facilities" },
+  { label: "Dakota County park and trail conditions", href: "https://dakotacountymn.gov/parks/parks-trails/trail-conditions" },
+  { label: "Minnesota Zoo visitor information", href: "https://mnzoo.org/plan-a-visit-2/" },
+  { label: "Como Zoo and Conservatory visitor information", href: "https://comozooconservatory.org/visitors/visitor-map-hours/" },
   lab,
   { label: "Dakota County Library state park passes", href: library + "/state-park-pass" },
   { label: "Minnesota DNR library pass program", href: "https://www.dnr.state.mn.us/state-parks/minnesota-state-parks-library-program.html" },

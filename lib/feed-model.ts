@@ -1,3 +1,5 @@
+import { centralZone, centralWallTime, isEventDay, zonedEventInstant } from "./event-time.ts";
+export { centralZone } from "./event-time.ts";
 import type { ShopEntry } from "./shops.ts";
 import { metroEventLabel, type EventSource, type NewsSource, type Topic } from "./sources.ts";
 
@@ -9,7 +11,7 @@ export type Headline = {
 };
 export type CalendarEvent = {
   id: string; title: string; url: string; day: string; time?: string;
-  startsAt?: string; endsAt?: string; endDay?: string;
+  startsAt?: string; endsAt?: string; endDay?: string; endTime?: string; endApproximate?: boolean;
   area: string; source: string; venue?: string; kind: "library" | "civic" | "community" | "sports" | "music" | "opening" | "market" | "history";
 };
 export type FeedStatus = { id: string; name: string; homepage: string; state: "live" | "cached" | "unavailable"; count: number; coverage?: "verified-list" };
@@ -108,7 +110,6 @@ export function parseNews(body: string, source: NewsSource): Headline[] {
   return stories.filter((story) => story.topics.length > 0).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 25);
 }
 
-export const centralZone = "America/Chicago";
 const centralDayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: centralZone, year: "numeric", month: "2-digit", day: "2-digit" });
 const centralClock = new Intl.DateTimeFormat("en-US", { timeZone: centralZone, hour: "numeric", minute: "2-digit" });
 export const centralDay = (date: Date) => centralDayFormat.format(date);
@@ -137,9 +138,34 @@ function matchesListedCity(area: string, venue: string) {
   return true;
 }
 
-function civicTime(raw: string) {
-  const m = textOnly(raw).match(/^(\d{1,2}):(\d{2})\s*([AP]M)\b/i);
-  return m ? `${Number(m[1])}:${m[2]} ${m[3].toUpperCase()}` : undefined;
+function civicTimes(raw: string, day: string) {
+  const m = textOnly(raw).match(/^(1[0-2]|0?[1-9]):([0-5]\d)\s*([AP]M)\b(?:\s*[-–—]\s*(1[0-2]|0?[1-9]):([0-5]\d)\s*([AP]M)\b)?/i);
+  if (!m) return {};
+  const time = `${Number(m[1])}:${m[2]} ${m[3].toUpperCase()}`;
+  const end = m[4] ? `${Number(m[4])}:${m[5]} ${m[6].toUpperCase()}` : "";
+  // CivicEngage commonly uses 11:59 PM as an unspecified end-of-day placeholder.
+  const startDate = centralWallTime(day, time);
+  const endDate = end && end !== "11:59 PM" ? centralWallTime(day, end) : undefined;
+  return { time, ...(startDate && endDate && +endDate > +startDate ? { endsAt: endDate.toISOString() } : {}) };
+}
+
+function calendarStamp(raw: string | undefined, params: string) {
+  const m = raw?.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/i);
+  if (!m) return;
+  const [, year, month, date, hours, minutes, seconds, utc] = m;
+  const day = `${year}-${month}-${date}`;
+  if (!isEventDay(day)) return;
+  if (!hours) return { day, dateOnly: true };
+  const tzid = params.match(/(?:^|;)TZID=(?:"([^"]+)"|([^;]+))/i);
+  const zone = utc ? "UTC" : tzid?.[1] ?? tzid?.[2] ?? centralZone;
+  return { day, dateOnly: false, instant: zonedEventInstant(day, `${hours}:${minutes}:${seconds}`, zone) };
+}
+
+function timedDuration(raw: string | undefined) {
+  const m = raw?.match(/^\+?PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
+  if (!m) return;
+  const seconds = Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
+  return seconds > 0 && seconds <= 86400 ? seconds * 1000 : undefined;
 }
 
 export function parseEvents(body: string, source: EventSource): CalendarEvent[] {
@@ -149,10 +175,9 @@ export function parseEvents(body: string, source: EventSource): CalendarEvent[] 
     for (const [, raw] of body.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)) {
       const title = textOnly(tag(raw, "title"));
       const day = civicDate(tag(raw, "calendarEvent:EventDates"));
-      const time = civicTime(tag(raw, "calendarEvent:EventTimes"));
       const url = articleUrl(tag(raw, "link"), source.homepage);
       const venue = textOnly(tag(raw, "calendarEvent:Location")).replace(/([^\s])([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*,\s*MN\b)/, "$1, $2");
-      if (title && day && url && !/^(?:cancel(?:led|ed)\b|\b(postponed)\b)/i.test(title)) events.push({ id: url, title, url, day, time, venue, area: source.area, source: source.name, kind: civic.test(title) || /\b(?:commission|authority|work session|board meeting|advisory committee|city committee|municipal meeting|commissioners)\b/i.test(title) ? "civic" : "community" });
+      if (title && day && url && !/^(?:cancel(?:led|ed)\b|\b(postponed)\b)/i.test(title)) events.push({ id: url, title, url, day, ...civicTimes(tag(raw, "calendarEvent:EventTimes"), day), venue, area: source.area, source: source.name, kind: civic.test(title) || /\b(?:commission|authority|work session|board meeting|advisory committee|city committee|municipal meeting|commissioners)\b/i.test(title) ? "civic" : "community" });
     }
     return events;
   }
@@ -161,14 +186,19 @@ export function parseEvents(body: string, source: EventSource): CalendarEvent[] 
   const events: CalendarEvent[] = [];
   for (const [, raw] of unfolded.matchAll(/BEGIN:VEVENT\r?\n([\s\S]*?)\r?\nEND:VEVENT/g)) {
     const fields = new Map<string, string>();
+    const parameters = new Map<string, string>();
     for (const line of raw.split(/\r?\n/)) {
       const offset = line.indexOf(":");
       if (offset < 1) continue;
-      const key = line.slice(0, offset).split(";")[0];
-      if (!fields.has(key)) fields.set(key, line.slice(offset + 1));
+      const property = line.slice(0, offset);
+      const key = property.split(";")[0].toUpperCase();
+      if (!fields.has(key)) {
+        fields.set(key, line.slice(offset + 1));
+        parameters.set(key, property.slice(key.length + 1));
+      }
     }
     if (fields.get("STATUS") === "CANCELLED") continue;
-    const start = fields.get("DTSTART")?.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
+    const start = calendarStamp(fields.get("DTSTART"), parameters.get("DTSTART") ?? "");
     const title = icalText(fields.get("SUMMARY") || "");
     const url = articleUrl(fields.get("URL") || "", source.homepage);
     if (!start || !title || !url) continue;
@@ -180,19 +210,16 @@ export function parseEvents(body: string, source: EventSource): CalendarEvent[] 
     const kind = source.kind ?? "library";
     if (metroEventLabel(source.area) && (!matchesListedCity(source.area, venue) ||
         civicCalendarTitle.test(title) || civicParkOpenHouse.test(title) || canceledCalendarTitle.test(title))) continue;
-    const [, year, month, date, hours, minutes, seconds, utc] = start;
-    const isoDay = `${year}-${month}-${date}`;
-    const instant = utc ? new Date(`${isoDay}T${hours}:${minutes}:${seconds}Z`) : undefined;
-    if (instant && !Number.isFinite(+instant)) continue;
-    const time = instant ? centralClock.format(instant) : hours ? `${Number(hours) % 12 || 12}:${minutes} ${Number(hours) < 12 ? "AM" : "PM"}` : undefined;
-    const end = fields.get("DTEND")?.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
-    const endDay = end ? `${end[1]}-${end[2]}-${end[3]}` : undefined;
-    const endUtc = end?.[7] ? new Date(`${endDay}T${end[4]}:${end[5]}:${end[6]}Z`) : undefined;
+    const instant = start.instant;
+    const end = calendarStamp(fields.get("DTEND"), parameters.get("DTEND") ?? "");
+    const duration = !fields.has("DTEND") ? timedDuration(fields.get("DURATION")) : undefined;
+    const endInstant = end?.instant ?? (instant && duration ? new Date(+instant + duration) : undefined);
     events.push({
-      id: `${url}|${start[0]}`, title, url, day: instant ? centralDay(instant) : isoDay, time, venue, area: source.area, source: source.name, kind,
-      ...(instant ? { startsAt: instant.toISOString() } : {}),
-      ...(endUtc && Number.isFinite(+endUtc) ? { endsAt: endUtc.toISOString() } : {}),
-      ...(!hours && endDay && !end?.[4] ? { endDay } : {}),
+      id: `${url}|${fields.get("DTSTART")}`, title, url, day: instant ? centralDay(instant) : start.day,
+      ...(instant ? { startsAt: instant.toISOString(), time: centralClock.format(instant) } : {}),
+      ...(instant && endInstant && +endInstant > +instant ? { endsAt: endInstant.toISOString() } : {}),
+      ...(start.dateOnly && end?.dateOnly && end.day > start.day ? { endDay: end.day } : {}),
+      venue, area: source.area, source: source.name, kind,
     });
   }
   return events;

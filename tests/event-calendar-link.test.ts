@@ -34,3 +34,34 @@ test("known calendar feed end times are retained rather than estimated", () => {
   const [entry] = parseEvents(body, library);
   assert.deepEqual(eventCalendarDates(entry), { dates: "20261210T200000Z/20261210T213000Z" });
 });
+
+test("iCalendar local times preserve the end across Central daylight time and date rollover", () => {
+  const source = calendarSources.find(s => s.id === "northfield-arts-guild")!;
+  const rows = ["BEGIN:VCALENDAR", "BEGIN:VEVENT", "DTSTART;TZID=America/Chicago:20270701T233000",
+    "DTEND;TZID=America/Chicago:20270702T010000", "SUMMARY:Late event", "URL:https://example.org/night",
+    "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const [entry] = parseEvents(rows, source);
+  assert.equal(entry.time, "11:30 PM");
+  assert.deepEqual(eventCalendarDates(entry), { dates: "20270702T043000Z/20270702T060000Z" });
+});
+
+test("iCalendar timed DURATION is used when no DTEND is published", () => {
+  const source = calendarSources.find(s => s.id === "dakota-library")!;
+  const rows = ["BEGIN:VCALENDAR", "BEGIN:VEVENT", "DTSTART:20261210T200000Z",
+    "DURATION:PT45M", "SUMMARY:Sewing class", "URL:https://example.org/class", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  assert.deepEqual(eventCalendarDates(parseEvents(rows, source)[0]), { dates: "20261210T200000Z/20261210T204500Z" });
+});
+
+test("CivicEngage real end times survive, but end-of-day placeholders do not", () => {
+  const source = calendarSources.find(s => s.id === "burnsville-calendar")!;
+  const item = (id: number, range: string) => `<item><title>Community event ${id}</title><link>https://example.org/${id}</link><calendarEvent:EventDates>December 10, 2026</calendarEvent:EventDates><calendarEvent:EventTimes>${range}</calendarEvent:EventTimes></item>`;
+  const [verified, placeholder] = parseEvents("<rss>" + item(1, "09:00 AM - 10:30 AM") + item(2, "09:00 AM - 11:59 PM") + "</rss>", source);
+  assert.deepEqual(eventCalendarDates(verified), { dates: "20261210T150000Z/20261210T163000Z" });
+  assert.match(eventCalendarDates(placeholder)?.note ?? "", /estimate/);
+});
+
+test("published approximate tour duration stays approximate in Google Calendar", () => {
+  const result = eventCalendarDates({ ...event, endTime: "3:15 PM", endApproximate: true });
+  assert.equal(result?.dates, "20261210T200000Z/20261210T211500Z");
+  assert.match(result?.note ?? "", /organizer lists an approximate duration/);
+});
