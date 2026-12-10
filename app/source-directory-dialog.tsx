@@ -3,6 +3,7 @@
 import { useRef, type MouseEvent, type ReactNode } from "react";
 import { minnesotaTags } from "../lib/bluesky";
 import { northfieldFoodSource } from "../lib/food";
+import { shopsEditorialSources } from "../lib/shops";
 import type { Brief, FeedStatus } from "../lib/feed-model";
 import { calendarSources, extraLinks, newsSources, patchLinks } from "../lib/sources";
 import "./source-directory-dialog.css";
@@ -72,11 +73,11 @@ export default function SourceDirectoryDialog({ brief }: { brief?: Brief }) {
         </section>}
         <section className="directory">
           <h3>Food &amp; independent shops</h3>
-          <p>Shop listings use South Metro Scoop and KYMN reporting. Cards link directly to the original source.</p>
+          <p>Shops checks South Metro Scoop and KYMN feeds automatically. City, chamber and local reporting leads below are reviewed separately, not pulled live. Cards link to their sources.</p>
           <ul><li>
             <SourceLink href={northfieldFoodSource.homepage}>{northfieldFoodSource.name} · Northfield</SourceLink>
             <span>{northfieldFoodStatus ? feedStatus[northfieldFoodStatus] : "Restaurant and shop coverage"}</span>
-          </li></ul>
+          </li>{shopsEditorialSources.map(source => <li key={source.href}><SourceLink href={source.href}>{source.name}</SourceLink><span>Reviewed periodically</span></li>)}</ul>
         </section>
         <section className="directory">
           <h3>More local calendars &amp; updates</h3>

@@ -3,7 +3,7 @@ import { foodLookbackDays, restaurantMapHref, type FoodEntry } from "../lib/food
 const displayDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const dateLabels = { actual: "", reported: "Reported ", planned: "Targeting ", published: "Published " };
 
-type AddressCard = FoodEntry & { category?: string };
+type AddressCard = Omit<FoodEntry, "kind"> & { kind: FoodEntry["kind"] | "moved"; category?: string; corroboration?: { label: string; href: string } };
 
 export function AddressCardGroup({ title, rows, empty, mark, uncategorized }: {
   title: string; rows: AddressCard[]; empty: string; mark?: "opened" | "closed"; uncategorized?: string;
@@ -17,12 +17,12 @@ export function AddressCardGroup({ title, rows, empty, mark, uncategorized }: {
     {rows.length ? <ul>{rows.map((item) => {
       const mapHref = restaurantMapHref(item.address);
       const category = item.category ?? item.cuisine ?? uncategorized;
-      const mapLabel = item.kind === "closed" ? "View former location" : "View location";
+      const mapLabel = item.kind === "closed" ? "View former location" : item.kind === "moved" ? "View new location" : "View location";
       return <li key={`${item.href}|${item.title}`} className="food-card">
         <div className="food-card-copy">
           <p className="food-city">{item.city}{category && <> <span aria-hidden="true">·</span> {category}</>}</p>
           <h4><a href={item.href} target="_blank" rel="noreferrer">{item.title}</a></h4>
-          <p>{dateLabels[item.dateBasis]}<time dateTime={item.day}>{displayDay.format(new Date(item.day + "T12:00:00Z"))}</time> <span aria-hidden="true">·</span> {item.source}</p>
+          <p>{dateLabels[item.dateBasis]}<time dateTime={item.day}>{displayDay.format(new Date(item.day + "T12:00:00Z"))}</time> <span aria-hidden="true">·</span> {item.source}{item.corroboration && <> <span aria-hidden="true">·</span> <a href={item.corroboration.href} target="_blank" rel="noreferrer">{item.corroboration.label}</a></>}</p>
         </div>
         {mapHref && <a className="food-map-pin" href={mapHref} target="_blank" rel="noreferrer"
           aria-label={`${mapLabel} of ${item.title} in Google Maps`} title={item.address}>

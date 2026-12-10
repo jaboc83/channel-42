@@ -50,3 +50,14 @@ test("the six-month cutoff clamps month-end dates and rolls across years", () =>
   assert.equal(shopsWindowStart("2028-08-31"), "2028-02-29");
   assert.equal(shopsWindowStart("2027-01-31"), "2026-07-31");
 });
+
+
+test("curated relocations and reported closings keep their own status and evidence", () => {
+  const moves = shopRoster.filter(shop => shop.kind === "moved");
+  assert.ok(moves.length >= 1);
+  assert.ok(moves.every(shop => shop.address && shop.corroboration?.href));
+  const closing = shopRoster.find(shop => shop.title === "OneTen Cycles");
+  assert.equal(closing?.kind, "closed");
+  assert.equal(closing.dateBasis, "reported");
+  assert.ok(closing.corroboration?.href);
+});
