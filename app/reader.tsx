@@ -167,12 +167,12 @@ function Calendar({ events, today }: { events: CalendarEvent[]; today: string })
     {group === "history" && <p className="calendar-links">Selected dates. Check the <ExternalLink href={historyCalendarLink.href}>historical society’s official calendar</ExternalLink> for openings and changes, or <a href={exploreFragment}>find historic sites in Explore</a>.</p>}
   </section>;
 }
-export default function Reader({ initialBrief }: { initialBrief: Brief }) {
+export default function Reader() {
   const [view, setView] = useState<View>("local");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const [brief, setBrief] = useState<Brief>(initialBrief);
-  const [loading, setLoading] = useState(false);
+  const [brief, setBrief] = useState<Brief>();
+  const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [showRead, setShowRead] = useState(false);
   const [read, setRead] = useState<Set<string>>(() => new Set());
@@ -184,15 +184,22 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
     setLoading(true);
     setFailed(false);
     try {
-      const response = await fetch("/api/brief", { credentials: "omit", referrerPolicy: "no-referrer", signal });
+      const response = await fetch("/api/brief", { credentials: "omit", referrerPolicy: "no-referrer",
+        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000),
+      });
       if (!response.ok) throw Error("Unable to load");
       const result: Brief = await response.json();
-      if (!Array.isArray(result.headlines) || !Array.isArray(result.events) || !Array.isArray(result.sources)) throw Error("Invalid response");
+      if (!Array.isArray(result.headlines) || !Array.isArray(result.events) || !Array.isArray(result.sources) || !Number.isFinite(Date.parse(result.checkedAt))) throw Error("Invalid response");
       if (!signal?.aborted) setBrief(result);
     } catch {
       if (!signal?.aborted) setFailed(true);
     } finally { if (!signal?.aborted) setLoading(false); }
   }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadBrief(controller.signal);
+    return () => controller.abort();
+  }, [loadBrief]);
   useEffect(() => {
     const selectFromFragment = () => {
       const hash = window.location.hash;
@@ -317,9 +324,11 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         <div className="story-list">{visible.slice(0, limit).map(headline => <Story key={headline.id} headline={headline} isRead={read.has(headline.id)} category={view === "local" ? localTopicFor(headline.topics) : undefined} toggle={() => toggle(headline.id)} />)}</div>
         {visible.length > limit && <button type="button" className="show-more" onClick={() => setLimit(limit + 20)}>Show more headlines</button>}
       </>}
-      {view === "food" && <FoodView entries={brief?.food ?? []} />}
-      {view === "shops" && <ShopsView entries={brief?.shops ?? []} />}
-      {view === "events" && <Calendar events={brief?.events ?? []} today={today} />}
+      {!brief && (view === "food" || view === "shops" || view === "events") &&
+        <p className="empty">{loading ? "Loading this section…" : "No feed data loaded yet."}</p>}
+      {brief && view === "food" && <FoodView entries={brief.food} />}
+      {brief && view === "shops" && <ShopsView entries={brief.shops} />}
+      {brief && view === "events" && <Calendar events={brief.events} today={today} />}
       {view === "explore" && <ExploreView />}
       {view === "social" && <SocialFeed />}
       {view === "representatives" && <Representatives />}

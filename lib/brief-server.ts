@@ -16,7 +16,6 @@ const payloadLimit = 2 * 1024 * 1024;
 type Source = { id: string; name: string; homepage: string; coverage?: "verified-list" };
 type Entry<T> = { data: T[]; checked: number };
 const cache = new Map<string, Entry<unknown>>();
-let refreshing: Promise<Brief> | undefined;
 
 async function download(url: string) {
   const response = await fetch(url, {
@@ -46,7 +45,7 @@ async function load<T, S extends Source>(source: S, read: (source: S) => Promise
   if (!before || now - before.checked >= refreshAfter) {
     try {
       data = await read(source);
-      cache.set(source.id, { data, checked: now });
+      if ((cache.get(source.id)?.checked ?? 0) <= now) cache.set(source.id, { data, checked: now });
     } catch {
       if (before && now - before.checked < retireAfter) state = "cached";
       else { state = "unavailable"; data = []; }
@@ -98,6 +97,6 @@ async function makeBrief(): Promise<Brief> {
   };
 }
 export function getBrief() {
-  if (!refreshing) refreshing = makeBrief().finally(() => { refreshing = undefined; });
-  return refreshing;
+  // Only completed feed records are shared. Pending fetches belong to their request.
+  return makeBrief();
 }

@@ -1,8 +1,6 @@
 import Reader from "./reader";
-import { getBrief } from "../lib/brief-server";
 
-export const dynamic = "force-dynamic";
-
-export default async function Home() {
-  return <Reader initialBrief={await getBrief()} />;
+export default function Home() {
+  // Live feeds load separately so a slow or failed source cannot block navigation.
+  return <Reader />;
 }
