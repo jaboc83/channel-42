@@ -1,0 +1,10 @@
+The repository's MIT license applies to software, not third-party photographs.
+For individual photo credits, terms, and source links, see the Representatives
+tab (Term sources and portrait credits) or lib/representative-portraits.ts.
+
+The five Lakeville City Council thumbnails (luke-hellier.webp, john-bermel.webp,
+joshua-lee.webp, michelle-volk.webp, and dan-wolter.webp) are credited to the
+City of Lakeville and used with permission for Channel 42. All rights reserved.
+No permission to reuse or redistribute these images is granted by this repository.
+
+Source: https://www.lakevillemn.gov/428/City-Council

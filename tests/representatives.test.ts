@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { representativePortraits } from "../lib/representative-portraits.ts";
 import test from "node:test";
 import { districtLookups, representatives, representativesUpdated } from "../lib/representatives.ts";
 
@@ -28,5 +30,18 @@ test("official contacts have dialable phone numbers and safe outbound links", ()
     assert.ok(/\.(?:gov|us)$/.test(url.hostname) || url.hostname === "www.isd194.org");
     assert.equal(url.username, "");
     assert.equal(url.password, "");
+  }
+});
+
+test("Lakeville council portraits are local and credit the City of Lakeville", () => {
+  for (const name of ["Luke Hellier", "John Bermel", "Joshua Lee", "Michelle Volk", "Dan Wolter"]) {
+    const portrait = representativePortraits[name];
+    assert.ok(portrait, name);
+    assert.match(portrait.image, /^\/portraits\/[a-z-]+\.webp$/);
+    assert.equal(portrait.source, "https://www.lakevillemn.gov/428/City-Council");
+    assert.equal(portrait.credit, "City of Lakeville");
+    assert.match(portrait.license, /Used with permission/);
+    const image = readFileSync(new URL(`../public${portrait.image}`, import.meta.url));
+    assert.equal(image.toString("ascii", 8, 12), "WEBP");
   }
 });
