@@ -58,3 +58,24 @@ test("ISD 194 school board portraits are local and credit Lakeville Area Schools
     assert.equal(image.toString("ascii", 8, 12), "WEBP");
   }
 });
+
+test("Dakota County commissioners have credited local thumbnails and larger portraits", () => {
+  for (const [name, district] of [["Bill Droste", "4"], ["Mary Liz Holberg", "6"]]) {
+    const portrait = representativePortraits[name];
+    assert.ok(portrait, name);
+    assert.match(portrait.image, /^\/portraits\/[a-z-]+\.webp$/);
+    assert.match(portrait.largeImage ?? "", /^\/portraits\/large\/[a-z-]+\.webp$/);
+    assert.equal(portrait.source, `https://dakotacountymn.gov/government/board-of-commissioners/district${district}`);
+    assert.equal(portrait.credit, "Dakota County");
+    assert.match(portrait.license, /Used with permission/);
+  }
+});
+
+test("every larger portrait maps to a distinct same-origin image file", () => {
+  for (const portrait of Object.values(representativePortraits)) {
+    if (!portrait.largeImage) continue;
+    assert.equal(portrait.largeImage, portrait.image.replace("/portraits/", "/portraits/large/"));
+    const image = readFileSync(new URL(`../public${portrait.largeImage}`, import.meta.url));
+    assert.equal(image.toString("ascii", 8, 12), "WEBP");
+  }
+});
