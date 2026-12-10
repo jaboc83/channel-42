@@ -2,7 +2,7 @@
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 14px;
-  box-shadow: 0 20px 60px #22171250;
+  box-shadow: 0 20px 60px var(--shadow);
   color: var(--ink);
   inline-size: min(42rem, calc(100% - 1.5rem));
   max-block-size: calc(100% - 1.5rem);
@@ -12,7 +12,7 @@
 }
 
 .source-dialog::backdrop {
-  background: #21140fc2;
+  background: var(--overlay);
 }
 
 body:has(.source-dialog[open]) {
