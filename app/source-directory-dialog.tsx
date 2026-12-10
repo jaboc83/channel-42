@@ -66,7 +66,7 @@ export default function SourceDirectoryDialog({ brief }: { brief?: Brief }) {
           })}</ul>
         </section>
         {!!scheduleSources.length && <section className="directory">
-          <h3>Sports, orchestra, farmers markets &amp; local history</h3>
+          <h3>Sports, orchestra &amp; community events</h3>
           <ul>{scheduleSources.map(source => <li key={source.id}>
             <SourceLink href={source.homepage}>{source.name}</SourceLink>
             <span>{source.coverage === "verified-list" ? "Selected verified dates" : feedStatus[source.state]}</span>
