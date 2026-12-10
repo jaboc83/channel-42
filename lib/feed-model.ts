@@ -9,7 +9,7 @@ export type Headline = {
 };
 export type CalendarEvent = {
   id: string; title: string; url: string; day: string; time?: string;
-  area: string; source: string; venue?: string; kind: "library" | "civic" | "community" | "sports" | "music" | "opening" | "market";
+  area: string; source: string; venue?: string; kind: "library" | "civic" | "community" | "sports" | "music" | "opening" | "market" | "history";
 };
 export type FeedStatus = { id: string; name: string; homepage: string; state: "live" | "cached" | "unavailable"; count: number; coverage?: "verified-list" };
 export type Brief = { checkedAt: string; headlines: Headline[]; events: CalendarEvent[]; sources: FeedStatus[]; food: FoodEntry[]; shops: ShopEntry[] };

@@ -1,0 +1,53 @@
+.explore-view { padding-block-start: .65rem; }
+.explore-group { margin-block: 1.35rem 1.8rem; }
+.explore-group h3 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .55rem;
+  font: bold clamp(1.32rem, 4vw, 1.7rem)/1.15 Georgia, serif;
+  color: var(--ink);
+}
+.explore-group h3 svg { color: var(--accent); flex: none; }
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: .7rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.explore-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: .85rem .95rem;
+  min-width: 0;
+}
+.explore-card h4 { margin: .1rem 0 .3rem; font-size: 1.12rem; line-height: 1.24; }
+.explore-location { color: var(--muted); font-size: .82rem; margin: 0; }
+.explore-access {
+  align-self: flex-start;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 999px;
+  font-size: .77rem;
+  font-weight: 700;
+  margin: 0;
+  padding: .15rem .5rem;
+}
+.explore-description { color: var(--muted); font-size: .93rem; margin: .45rem 0 .4rem; }
+.explore-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .8rem;
+  list-style: none;
+  padding: 0;
+  margin: auto 0 0;
+  font-size: .88rem;
+}
+.explore-links a { display: inline-flex; min-height: 42px; align-items: center; gap: .22rem; }
+.explore-links svg { flex: none; }
+.explore-calendar-note { color: var(--muted); font-size: .88rem; margin: .6rem 0 0; }
