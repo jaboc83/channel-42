@@ -1,5 +1,5 @@
 {
-  "checkedOn": "2026-12-09",
+  "checkedOn": "2026-12-10",
   "weeks": [
     {
       "monday": "2026-12-07",
@@ -308,6 +308,26 @@
           "bill": "H.Res. 1684",
           "title": "Impeaching President Donald J. Trump for high crimes and misdemeanors.",
           "href": "https://www.congress.gov/bill/119th-congress/house-resolution/1684"
+        },
+        {
+          "bill": "H. Res. 1691",
+          "title": "Providing for consideration of the bill (H.R. 11244) to authorize appropriations for fiscal year 2027 for military activities of the Department of Defense, for military construction, and for defense activities of the Department of Energy, to prescribe military personnel strengths for such fiscal year, and for other purposes; providing for consideration of the bill (H.R. 11245) to reauthorize title VII of the Foreign Intelligence Surveillance Act of 1978, and for other purposes; and for other purposes.",
+          "href": "https://www.congress.gov/bill/119th-congress/house-resolution/1691"
+        },
+        {
+          "bill": "H. Res. 1692",
+          "title": "Providing for consideration of the bill (S. 4668) to protect the name, image, and likeness rights of, and provide protections for, student athletes and to promote fair competition among intercollegiate athletics, and for other purposes.",
+          "href": "https://www.congress.gov/bill/119th-congress/house-resolution/1692"
+        },
+        {
+          "bill": "H. Res. 1693",
+          "title": "Providing for consideration of the bill (H.R. 11270) to provide for the reform and continuation of agricultural and other programs of the Department of Agriculture through fiscal year 2031, and for other purposes.",
+          "href": "https://www.congress.gov/bill/119th-congress/house-resolution/1693"
+        },
+        {
+          "bill": "H. Con. Res. 126",
+          "title": "Directing the President, pursuant to section 5(c) of the War Powers Resolution, to remove United States Armed Forces from hostilities with Iran.",
+          "href": "https://www.congress.gov/bill/119th-congress/house-concurrent-resolution/126"
         }
       ]
     },
@@ -343,6 +363,61 @@
           "bill": "H.R. 255",
           "title": "To name the Department of Veterans Affairs community-based outpatient clinic in Lubbock, Texas, as the \"General Bernie Mittemeyer VA Clinic\".",
           "href": "https://www.congress.gov/bill/119th-congress/house-bill/255"
+        },
+        {
+          "bill": "H.J. Res. 152",
+          "title": "Proposing an amendment to the Constitution of the United States to ensure that only citizens are eligible to vote in Federal elections.",
+          "href": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/152"
+        },
+        {
+          "bill": "S. 3219",
+          "title": "Albuquerque Indian School Act of 2026",
+          "href": "https://www.congress.gov/bill/119th-congress/senate-bill/3219"
+        },
+        {
+          "bill": "S. 2273",
+          "title": "Wyoming Education Trust Modernization Act",
+          "href": "https://www.congress.gov/bill/119th-congress/senate-bill/2273"
+        },
+        {
+          "bill": "H.R. 2805",
+          "title": "PLAN for Broadband Act",
+          "href": "https://www.congress.gov/bill/119th-congress/house-bill/2805"
+        },
+        {
+          "bill": "S. 2666",
+          "title": "Foreign Robocall Elimination Act",
+          "href": "https://www.congress.gov/bill/119th-congress/senate-bill/2666"
+        },
+        {
+          "bill": "S. 1092",
+          "title": "WIPPES Act",
+          "href": "https://www.congress.gov/bill/119th-congress/senate-bill/1092"
+        },
+        {
+          "bill": "H.R. 6207",
+          "title": "Chip EQUIP Act",
+          "href": "https://www.congress.gov/bill/119th-congress/house-bill/6207"
+        },
+        {
+          "bill": "H.R. 5584",
+          "title": "LIFT AI Act",
+          "href": "https://www.congress.gov/bill/119th-congress/house-bill/5584"
+        },
+        {
+          "bill": "S. 4668",
+          "title": "Protect College Sports Act of 2026",
+          "href": "https://www.congress.gov/bill/119th-congress/senate-bill/4668"
+        },
+        {
+          "bill": "H.R. 11244",
+          "title": "Michael D. Rogers National Defense Authorization Act for Fiscal Year 2027",
+          "href": "https://www.congress.gov/bill/119th-congress/house-bill/11244"
+        },
+        {
+          "bill": "H.R. 11245",
+          "title": "Foreign Intelligence Accountability Act",
+          "href": "https://www.congress.gov/bill/119th-congress/house-bill/11245"
         }
       ]
     }

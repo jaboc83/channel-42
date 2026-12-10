@@ -1,7 +1,7 @@
 import type { BillBrief, EvidenceLink } from "./bill-briefs.ts";
 
 const link = (label: string, href: string): EvidenceLink => ({ label, href });
-const checkedOn = "2026-12-09";
+const checkedOn = "2026-12-10";
 const federalVote = "The House listed it for possible consideration under a fast-track procedure the week of Dec. 14. No bill-specific vote time was verified.";
 const houseList = link("Official House floor list", "https://docs.house.gov/floor/Default.aspx?date=2026-12-14");
 function federal(number: number, chamber: "hr" | "s") {
@@ -20,6 +20,31 @@ const federalStatus = (type: "s" | "hr", id: number, text: string) => ({
 
 // Reviewed bill versions and dated statuses. Maintenance requirements: docs/bill-briefs.md.
 export const legislationBriefs: readonly BillBrief[] = [
+  {
+    ...federal(2805, "hr"), title: "Coordinate federal broadband programs",
+    version: link("Official text posted for House consideration", "https://docs.house.gov/billsthisweek/20261214/h2805_rh_xml.pdf"),
+    versionLabel: "House floor text",
+    does: "Requires the federal telecommunications agency in the Commerce Department to send Congress a national broadband strategy within one year, then develop and carry out a plan with other agencies. The Government Accountability Office would review the results.",
+    legalChange: "Adds planning, coordination and reporting duties to existing broadband programs. It does not create a grant, pay for an internet connection, or guarantee service at an address.",
+    affected: "Federal agencies would do the planning. State, local and Tribal governments that apply for broadband support could benefit if it becomes easier to use the existing programs. Effects on households would depend on implementation.",
+    fiscal: { basis: "earlier-estimate", text: "CBO estimated about $5 million for the committee version over 2027–2031, if Congress provides the funds. That estimate is for the version ordered reported, not a separate score of the posted floor text.", source: link("CBO estimate", "https://www.cbo.gov/publication/62863") },
+    arguments: { basis: "analysis", for: "Coordinating existing programs could reduce duplicate work and help communities find funding or navigate permits.", against: "The strategy and reporting take staff time and money without guaranteeing more connections or lower prices." },
+    status: federalStatus("hr", 2805, "The House Energy and Commerce Committee voted 34–0 to advance it on Sept. 16, 2026. It has not passed the House."),
+    sources: [link("Official committee vote", "https://docs.house.gov/meetings/IF/IF00/20260916/119573/CRPT-119-IF00-Vote015-20260916.pdf")],
+  },
+  {
+    id: "119-hjres152", level: "federal", stage: "pending", number: "H.J. Res. 152",
+    title: "Put the federal voting citizenship rule in the Constitution", checkedOn, showThrough: "2026-12-18",
+    official: link("Resolution and actions on Congress.gov", "https://www.congress.gov/bill/119th-congress/house-joint-resolution/152"),
+    version: billText("hjres152ih"), versionLabel: "Introduced text posted for the House floor",
+    does: "Proposes a constitutional amendment limiting voting in federal primaries and other elections for president, vice president, presidential electors and Congress to U.S. citizens.",
+    legalChange: "Federal law already generally bars noncitizens from voting for federal offices. This would put the rule in the Constitution if ratified. State legislatures would have to set enforcement rules, which Congress could make or change. The proposal doesn’t prescribe proof-of-citizenship documents or directly change state and local races.",
+    affected: "The amendment would bind lawmakers and election officials. The text does not add a new step for eligible voters. Any specific voter verification steps would depend on later implementing legislation.",
+    fiscal: { basis: "no-verified-estimate", text: "The resolution does not appropriate money or specify a new verification program. No official cost estimate was verified." },
+    arguments: { basis: "analysis", for: "Making the rule constitutional would give it a uniform, durable basis that Congress could not change through ordinary legislation.", against: "Federal law already generally bars the practice, so a constitutional amendment may be unnecessary. Putting the rule in the Constitution would also make future changes more difficult." },
+    status: { text: "Referred to the House Judiciary Committee on March 19, 2026. It has not been adopted. A proposed amendment requires two-thirds support in both chambers and ratification by conventions in three-fourths of the states.", nextVote: "Listed for possible House consideration the week of Dec. 14. No resolution-specific vote time was verified.", source: link("Official resolution action record", "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hjres/BILLSTATUS-119hjres152.xml"), voteSource: houseList },
+    sources: [link("Current federal law (18 U.S.C. § 611)", "https://uscode.house.gov/us/usc/119-136/t18/s611/"), link("Amendment process (Article V)", "https://constitution.congress.gov/browse/article-5/")],
+  },
   {
     ...federal(4009, "s"), title: "Sanctions for forced organ harvesting",
     version: billText("s4009es"), versionLabel: "Senate-passed text",

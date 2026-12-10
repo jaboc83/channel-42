@@ -37,7 +37,7 @@ export const billSourceGuide = [
 ] as const;
 
 export const mnSession = {
-  checkedOn: "2026-12-09", convenes: "2027-01-12",
+  checkedOn: "2026-12-10", convenes: "2027-01-12",
   calendar: { label: "Minnesota combined legislative calendar", href: "https://www.leg.mn.gov/cal?type=all" },
   session: { label: "Official session dates", href: "https://www.lrl.mn.gov/history/sessions" },
 };
