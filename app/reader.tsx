@@ -16,6 +16,7 @@ import SocialFeed from "./social-feed";
 import Representatives, { representativesFragment } from "./representatives";
 import GovernmentView from "./government-view";
 import ExploreView from "./explore-view";
+import BackToTop from "./back-to-top";
 import { exploreFragment, historyCalendarLink } from "../lib/explore";
 import { governmentFragment, governmentTarget } from "../lib/government-navigation";
 
@@ -277,7 +278,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         </button>
         <div className="identity">
           <p className="eyebrow">Your local signal</p>
-          <h1 className="masthead-title"><span>Channel</span>{" "}
+          <h1 id="channel-title" className="masthead-title" tabIndex={-1}><span>Channel</span>{" "}
             <img src="/channel-42-wordmark.svg" width={48} height={48} alt="42" />
           </h1>
         </div>
@@ -328,5 +329,6 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
       <span>Reading preferences stay on this device. No account or analytics.</span>
       <SourceDirectoryDialog brief={brief} />
     </footer>
+    <BackToTop />
   </>;
 }
