@@ -45,3 +45,16 @@ test("Lakeville council portraits are local and credit the City of Lakeville", (
     assert.equal(image.toString("ascii", 8, 12), "WEBP");
   }
 });
+
+test("ISD 194 school board portraits are local and credit Lakeville Area Schools", () => {
+  for (const name of ["Amber Cameron","Carly Anderson","Paul Carbone","Tony Reichenberger","Matt Swanson","Brian Thompson"]) {
+    const portrait = representativePortraits[name];
+    assert.ok(portrait, name);
+    assert.match(portrait.image, /^\/portraits\/[a-z-]+\.webp$/);
+    assert.equal(portrait.source, "https://www.isd194.org/district/school-board");
+    assert.equal(portrait.credit, "Lakeville Area Schools (ISD 194)");
+    assert.match(portrait.license, /Used with permission/);
+    const image = readFileSync(new URL(`../public${portrait.image}`, import.meta.url));
+    assert.equal(image.toString("ascii", 8, 12), "WEBP");
+  }
+});
