@@ -14,7 +14,8 @@ type ExploreCard = {
   description: string;
   links: readonly [GuideLink, ...GuideLink[]];
 };
-type ExploreGroup = { id: string; title: string; cards: readonly ExploreCard[] };
+export type ExploreGroupId = "history" | "art" | "make" | "borrow";
+type ExploreGroup = { id: ExploreGroupId; title: string; cards: readonly ExploreCard[] };
 
 const library = "https://dakotacountymn.gov/library/services";
 const heritageReservations = {
@@ -38,6 +39,31 @@ export const exploreGroups: readonly ExploreGroup[] = [
       { title: "Sibley Historic Site", location: "Mendota", access: "Seasonal tours",
         description: "Tour restored buildings and learn about the fur trade, the Dakota people and Minnesota’s early statehood. Check for seasonal openings.",
         links: [{ label: "Hours and tour information", href: "https://dakotahistory.org/sibley-historic-site/" }] },
+      { title: "Dakota City Heritage Village", location: "Farmington · Dakota County Fairgrounds", access: "Public events or tours by appointment",
+        description: "See a recreated 1900-era rural village. The grounds are not a regular drop-in museum; visit during a public event or arrange a tour.",
+        links: [{ label: "Visiting and tour information", href: "https://dakotacity.org/" }] },
+      { title: "Northfield History Center", location: "Northfield · Downtown", access: "Check hours and admission",
+        description: "See the original site of the 1876 bank raid, or follow Digital Division for a self-guided tour of downtown buildings.",
+        links: [{ label: "Museum hours and admission", href: "https://www.northfieldhistory.org/" },
+          { label: "Downtown self-guided tour", href: "https://www.northfieldhistory.org/digital-division-home" }] },
+    ],
+  },
+  {
+    id: "art", title: "Art & galleries", cards: [
+      { title: "Lakeville Area Arts Center galleries", location: "Lakeville · Downtown", access: "Free admission",
+        description: "See work by local artists, from ceramics to photography. The exhibit page lists which pieces are at the Arts Center or other city locations.",
+        links: [{ label: "Exhibits and locations", href: "https://www.lakevilleareaartscenter.com/153/View-the-Galleries" }] },
+      { title: "Ames Center Art Gallery", location: "Burnsville · Nicollet Avenue", access: "Check exhibit schedule",
+        description: "Visit the gallery inside the Ames Center. Check the posted exhibition dates and confirm hours before making a special trip.",
+        links: [{ label: "Gallery and exhibit details", href: "https://www.ames-center.com/p/art-gallery" }] },
+      { title: "Northfield Arts Guild galleries", location: "Northfield · Downtown", access: "Check gallery hours",
+        description: "Catch rotating regional art exhibitions in the Main and Up galleries at 304 Division Street.",
+        links: [{ label: "Current exhibitions", href: "https://northfieldartsguild.org/arts/visual-arts-2/galleries/main/" },
+          { label: "Hours and location", href: "https://northfieldartsguild.org/visit/" }] },
+      { title: "Caponi Art Park", location: "Eagan · Diffley Road", access: "Free · Seasonal",
+        description: "Walk wooded trails and see sculptures outdoors. The park is closed for winter; check the seasonal schedule before visiting.",
+        links: [{ label: "Park hours and directions", href: "https://www.caponiartpark.org/visit/contact/" },
+          { label: "Trail and visitor information", href: "https://www.caponiartpark.org/visit/" }] },
     ],
   },
   {
@@ -66,6 +92,12 @@ export const exploreGroups: readonly ExploreGroup[] = [
 export const exploreSources = [
   { label: "Lakeville Area Historical Society", href: "https://www.mnlahs.org/museum" },
   { label: "Dakota County Historical Society sites", href: "https://dakotahistory.org/plan-a-visit/" },
+  { label: "Dakota City Heritage Village", href: "https://dakotacity.org/" },
+  { label: "Northfield History Center", href: "https://www.northfieldhistory.org/" },
+  { label: "Lakeville Area Arts Center galleries", href: "https://www.lakevilleareaartscenter.com/153/View-the-Galleries" },
+  { label: "Ames Center Art Gallery", href: "https://www.ames-center.com/p/art-gallery" },
+  { label: "Northfield Arts Guild galleries", href: "https://northfieldartsguild.org/arts/visual-arts-2/galleries/main/" },
+  { label: "Caponi Art Park", href: "https://www.caponiartpark.org/visit/contact/" },
   lab,
   { label: "Dakota County Library state park passes", href: library + "/state-park-pass" },
   { label: "Minnesota DNR library pass program", href: "https://www.dnr.state.mn.us/state-parks/minnesota-state-parks-library-program.html" },
