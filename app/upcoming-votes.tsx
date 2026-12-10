@@ -2,21 +2,21 @@
 
 import { useEffect, useState } from "react";
 import BillBriefs from "./bill-briefs";
+import { governmentTarget, upcomingVotesId } from "../lib/government-navigation";
 import { houseFloorCalendar, houseFloorWeekLink, voteAgendas, type HouseSchedule } from "../lib/upcoming-votes";
 
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-export const upcomingVotesId = "representatives-votes";
 
 function Official({ href, children }: { href: string; children: React.ReactNode }) {
   return <a href={href} target="_blank" rel="noreferrer">{children}</a>;
 }
 
-export default function UpcomingVotes() {
+export default function UpcomingVotes({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const [schedule, setSchedule] = useState<HouseSchedule>();
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(defaultOpen);
   useEffect(() => {
     const deepLink = () => {
-      if (window.location.hash !== `#${upcomingVotesId}`) return;
+      if (governmentTarget(window.location.hash) !== "votes") return;
       setOpened(true);
       requestAnimationFrame(() => document.getElementById(upcomingVotesId)?.scrollIntoView());
     };

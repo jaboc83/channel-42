@@ -13,11 +13,13 @@ import { shopsFragment } from "../lib/shops";
 import SourceDirectoryDialog from "./source-directory-dialog";
 import SocialFeed from "./social-feed";
 import Representatives, { representativesFragment } from "./representatives";
+import GovernmentView from "./government-view";
+import { governmentFragment, governmentTarget } from "../lib/government-navigation";
 
-type View = "local" | "food" | "shops" | "events" | "state" | "social" | "representatives";
+type View = "local" | "food" | "shops" | "events" | "state" | "social" | "representatives" | "government";
 const views: { id: View; label: string }[] = [
   { id: "local", label: "Local" }, { id: "food", label: "Food" }, { id: "shops", label: "Shops" }, { id: "events", label: "Events" },
-  { id: "state", label: "Minnesota" }, { id: "representatives", label: "Representatives" },
+  { id: "state", label: "Minnesota" }, { id: "representatives", label: "Representatives" }, { id: "government", label: "Government" },
   { id: "social", label: "Bluesky" },
 ];
 const descriptions = {
@@ -180,7 +182,8 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   useEffect(() => {
     const selectFromFragment = () => {
       const hash = window.location.hash;
-      if (isRepresentativesFragment(hash)) setView("representatives");
+      if (governmentTarget(hash)) setView("government");
+      else if (isRepresentativesFragment(hash)) setView("representatives");
       else if (hash === shopsFragment) setView("shops");
       else if (hash === foodFragment) setView("food");
       else if (hash === eventsFragment) setView("events");
@@ -214,8 +217,8 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   };
   const choose = (id: View) => {
     if (menuOpen) closeMenu();
-    if (id === "shops" || id === "events" || id === "food" || id === "representatives" || window.location.hash === eventsFragment || window.location.hash === foodFragment || window.location.hash === shopsFragment || isRepresentativesFragment(window.location.hash)) {
-      const suffix = id === "representatives" ? representativesFragment : id === "food" ? foodFragment : id === "shops" ? shopsFragment : id === "events" ? eventsFragment : "";
+    if (id === "government" || id === "shops" || id === "events" || id === "food" || id === "representatives" || window.location.hash === eventsFragment || window.location.hash === foodFragment || window.location.hash === shopsFragment || isRepresentativesFragment(window.location.hash) || governmentTarget(window.location.hash)) {
+      const suffix = id === "government" ? governmentFragment : id === "representatives" ? representativesFragment : id === "food" ? foodFragment : id === "shops" ? shopsFragment : id === "events" ? eventsFragment : "";
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + suffix);
     }
     setView(id); setSource("all"); setLimit(20);
@@ -264,7 +267,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
             <img src="/channel-42-wordmark.svg" width={48} height={48} alt="42" />
           </h1>
         </div>
-        <div className="masthead-actions">{view !== "social" && view !== "representatives" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh feeds"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
+        <div className="masthead-actions">{view !== "social" && view !== "representatives" && view !== "government" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh feeds"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
       </div>
       <nav className="wrap navigation" id="channel-sections" aria-label="Sections" data-expanded={menuOpen}>
         <div className="navigation-items">
@@ -275,7 +278,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
       </nav>
     </header>
     <main className="wrap" id="content">
-      {view !== "social" && view !== "representatives" && <div className="status-bar" role="status">
+      {view !== "social" && view !== "representatives" && view !== "government" && <div className="status-bar" role="status">
         {loading ? "Checking feeds…" : failed ? "Couldn’t refresh the feeds. Use Refresh to try again." : brief ? `Checked at ${checkedFormat.format(new Date(brief.checkedAt))} Central` : ""}
         {!loading && unavailable > 0 && <span>{unavailable} {unavailable === 1 ? "source needs" : "sources need"} a retry</span>}
       </div>}
@@ -304,6 +307,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
       {view === "events" && <Calendar events={brief?.events ?? []} today={today} />}
       {view === "social" && <SocialFeed />}
       {view === "representatives" && <Representatives />}
+      {view === "government" && <GovernmentView />}
     </main>
     <footer className="wrap site-footer">
       <span>Reading preferences stay on this device. No account or analytics.</span>

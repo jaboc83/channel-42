@@ -120,8 +120,6 @@ footer{padding:1.6rem 0;color:var(--muted);font-size:.86rem}.skip-link{position:
 }
 
 
-.representatives-heading-with-votes{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 .75rem}
-.vote-shortcut{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;font-weight:700}
 .vote-agendas{scroll-margin-top:1rem}
 .vote-agendas details>p,.vote-chamber p{margin:.1rem 0 .4rem;color:var(--muted);font-size:.92rem}
 .vote-chambers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;margin-top:.65rem}
@@ -142,3 +140,5 @@ footer{padding:1.6rem 0;color:var(--muted);font-size:.86rem}.skip-link{position:
 .bill-meta{margin:.1rem 0;color:var(--muted);font-size:.87rem}.bill-fields{margin:.5rem 0}.bill-fields dt{font-weight:700;margin:.5rem 0 .15rem}.bill-fields dd{margin:0}.bill-fields dd p,.bill-analysis p{margin:.12rem 0 .4rem}
 .bill-analysis{border-top:1px solid var(--rule);padding:.6rem 0}.bill-links{padding-bottom:.65rem}
 .bill-source-guide{margin:.45rem 0}.bill-source-guide summary{color:var(--accent);font-weight:650;cursor:pointer}.bill-source-guide p,.bill-source-guide ul{font-size:.92rem}
+
+.government-jump{margin:.55rem 0 .8rem}.government-jump a{display:inline-flex;align-items:center;min-height:44px}
