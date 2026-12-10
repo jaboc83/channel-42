@@ -1,8 +1,8 @@
-import { ArrowUpRight, Landmark, LibraryBig, Palette, Ticket } from "lucide-react";
+import { ArrowUpRight, Landmark, LibraryBig, Palette, Ticket, Trees } from "lucide-react";
 import { exploreGroups, historyCalendarLink } from "../lib/explore";
 import "./explore-view.css";
 
-const groupIcons = { history: Landmark, art: Palette, make: LibraryBig, borrow: Ticket } as const;
+const groupIcons = { history: Landmark, art: Palette, parks: Trees, make: LibraryBig, borrow: Ticket } as const;
 
 export default function ExploreView() {
   return <section id="explore" className="explore-view" aria-labelledby="explore-title">
@@ -25,6 +25,9 @@ export default function ExploreView() {
             <h4>{card.title}</h4>
             <p className="explore-access">{card.access}</p>
             <p className="explore-description">{card.description}</p>
+            {card.amenities?.length ? <ul className="explore-amenities" aria-label="Amenities">
+              {card.amenities.map(amenity => <li key={amenity}>{amenity}</li>)}
+            </ul> : null}
             <ul className="explore-links" aria-label={`Links for ${card.title}`}>
               {card.links.map(link => <li key={link.href}>
                 <a href={link.href} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={13} aria-hidden="true" /></a>
@@ -32,6 +35,9 @@ export default function ExploreView() {
             </ul>
           </li>)}
         </ul>
+        {group.id === "parks" && <p className="explore-calendar-note">
+          See the <a href="https://www.lakevillemn.gov/1291/City-Parks-and-Park-Facilities" target="_blank" rel="noreferrer">full Lakeville parks directory</a> for more parks and facilities.
+        </p>}
         {group.id === "history" && <p className="explore-calendar-note">
           Looking for a scheduled program? See <a href="#events">Events</a> or the{" "}
           <a href={historyCalendarLink.href} target="_blank" rel="noreferrer">historical society’s full calendar</a>.

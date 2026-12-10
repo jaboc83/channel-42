@@ -58,8 +58,11 @@ export function parseStPaulFarmersMarkets(html: string, window: CalendarWindow):
     if (canceled.has(id) || byDateAndSite.has(id)) continue;
     link.hash = "";
     link.search = "";
+    const endStamp = normalizeMarketStamp(row.endDate);
+    const validEnd = stamp && endStamp && Date.parse(endStamp) > Date.parse(stamp);
     byDateAndSite.set(id, {
-      id, ...when, title: `St. Paul Farmers’ Market (${indoor ? "indoor" : "outdoor"})`,
+      id, ...when, ...(stamp ? { startsAt: new Date(stamp).toISOString() } : {}),
+      ...(validEnd ? { endsAt: new Date(endStamp).toISOString() } : {}), title: `St. Paul Farmers’ Market (${indoor ? "indoor" : "outdoor"})`,
       url: link.href, area: "St. Paul", source: stPaulName, kind: "market",
       venue: indoor ? "Northern Warehouse · 308 Prince St." : "Lowertown Market · 290 5th St. E.",
     });
@@ -68,14 +71,14 @@ export function parseStPaulFarmersMarkets(html: string, window: CalendarWindow):
   return [...byDateAndSite.values()];
 }
 
-type ListedMarket = { id: string; name: string; homepage: string; area: string; venue: string; time: string; dates: readonly string[] };
+type ListedMarket = { id: string; name: string; homepage: string; area: string; venue: string; time: string; endTime?: string; dates: readonly string[] };
 function listedMarket(input: ListedMarket): FeaturedCalendarSource {
-  const { id, name, homepage, area, venue, time, dates } = input;
+  const { id, name, homepage, area, venue, time, endTime, dates } = input;
   return {
     id, name, homepage, coverage: "verified-list",
     async load({ today, until }) {
       return dates.filter(day => day >= today && day <= until).map(day => ({
-        id: `${id}|${day}`, title: name, source: name, url: homepage, area, venue, time, day, kind: "market",
+        id: `${id}|${day}`, title: name, source: name, url: homepage, area, venue, time, endTime, day, kind: "market",
       }));
     },
   };
@@ -90,25 +93,25 @@ export const farmersMarketCalendars: FeaturedCalendarSource[] = [
   listedMarket({
     id: "bloomington-farmers-market", name: "Bloomington Indoor Farmers Market",
     homepage: "https://www.bloomingtonmn.gov/market/bloomington-farmers-market", area: "Bloomington",
-    venue: "Bloomington Civic Plaza · 1800 W. Old Shakopee Rd.", time: "9:00 AM",
+    venue: "Bloomington Civic Plaza · 1800 W. Old Shakopee Rd.", time: "9:00 AM", endTime: "1:00 PM",
     dates: ["2026-12-12", "2027-02-13", "2027-03-13"],
   }),
   listedMarket({
     id: "eagan-indoor-market", name: "Eagan Indoor Farmers Market",
     homepage: "https://cityofeagan.com/mf-plan-visit", area: "Eagan",
-    venue: "Eagan Community Center · 1501 Central Parkway", time: "3:30 PM",
+    venue: "Eagan Community Center · 1501 Central Parkway", time: "3:30 PM", endTime: "6:30 PM",
     dates: ["2026-12-16", "2026-12-30", "2027-01-13", "2027-02-10", "2027-03-10", "2027-04-14"],
   }),
   listedMarket({
     id: "prior-lake-farmers-market", name: "Prior Lake Indoor Farmers Market",
     homepage: "https://www.priorlakefarmersmarket.org/", area: "Prior Lake",
-    venue: "South Lake Village · 16731 Hwy 13 S", time: "10:00 AM",
+    venue: "South Lake Village · 16731 Hwy 13 S", time: "10:00 AM", endTime: "1:00 PM",
     dates: ["2026-12-19"],
   }),
   listedMarket({
     id: "minneapolis-farmers-market", name: "Minneapolis Farmers Market",
     homepage: "https://www.mplsfarmersmarket.com/", area: "Minneapolis",
-    venue: "Lyndale Market · 312 E Lyndale Ave N", time: "9:00 AM",
+    venue: "Lyndale Market · 312 E Lyndale Ave N", time: "9:00 AM", endTime: "12:00 PM",
     dates: ["2026-12-12", "2026-12-19", "2027-01-09", "2027-01-23", "2027-02-06", "2027-02-20", "2027-03-06", "2027-03-20", "2027-04-03", "2027-04-10", "2027-04-17", "2027-04-24", "2027-04-25"],
   }),
 ];
