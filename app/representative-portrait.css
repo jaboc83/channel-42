@@ -1,0 +1,49 @@
+.portrait-trigger {
+  appearance: none;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: zoom-in;
+  flex: none;
+  padding: 0;
+}
+.portrait-trigger:hover .representative-portrait,
+.portrait-trigger:focus-visible .representative-portrait {
+  border-color: var(--accent);
+}
+.portrait-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.portrait-dialog {
+  width: min(27rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px #22171250;
+  overscroll-behavior: contain;
+}
+.portrait-dialog::backdrop { background: #21140fc2; }
+body:has(.portrait-dialog[open]) { overflow: hidden; }
+.portrait-dialog-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .55rem 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.portrait-dialog-bar h2 { margin: 0; font-size: clamp(1.05rem, 5vw, 1.45rem); }
+.portrait-close { min-height: 44px; flex: none; }
+.portrait-dialog-figure { display: grid; justify-items: center; gap: .6rem; margin: 0; padding: .9rem; }
+.portrait-dialog-image {
+  display: block;
+  width: min(100%, 22rem);
+  max-height: 62dvh;
+  object-fit: contain;
+}
+.portrait-dialog-figure figcaption { color: var(--muted); font-size: .85rem; text-align: center; }
+.portrait-dialog-figure a { text-decoration: underline; }

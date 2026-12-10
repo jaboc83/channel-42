@@ -12,16 +12,8 @@ import { executiveCheckedAt, executiveDateLabel, executiveGroups, executiveSourc
 import { representativePortraits } from "../lib/representative-portraits";
 import { judicialTenure, supremeCourtBiographies, supremeCourtJustices } from "../lib/supreme-court";
 import RepresentativeRole from "./representative-role";
+import Portrait from "./representative-portrait";
 import { formatOfficeDate, groupOfficeTermSources, officeTerms } from "../lib/office-terms";
-
-function Portrait({ name }: { name: string }) {
-  const photo = representativePortraits[name];
-  const nameParts = name.split(/\s+/).filter(part => !/^(?:jr\.?|sr\.?|ii|iii|iv)$/i.test(part));
-  const initials = [nameParts[0], nameParts.length > 1 ? nameParts.at(-1) : undefined].map(part => part?.[0] ?? "").join("");
-  return photo
-    ? <img className="representative-portrait" src={photo.image} alt="" width={48} height={48} loading="lazy" decoding="async" />
-    : <span className="representative-portrait representative-initials" aria-hidden="true">{initials}</span>;
-}
 
 const partyLabels: Record<PoliticalParty, string> = { republican: "Republican", dfl: "DFL", democratic: "Democratic", independent: "Independent" };
 
@@ -87,7 +79,7 @@ export default function Representatives() {
           <a href={`${representativesFragment}-supreme-court`}>U.S. Supreme Court justices</a>
         </nav>
         <p><strong>Current officeholders</strong> · Verified <time dateTime={representativesUpdated}>{representativesDateLabel}</time>. New terms start on different dates in January.</p>
-        <p>Hover or tap an office title to see what it does. Party labels appear for partisan elected offices. DFL is Minnesota’s Democratic–Farmer–Labor Party.</p>
+        <p>Tap a portrait to enlarge it. Hover or tap an office title to see what it does. Party labels appear for partisan elected offices. DFL is Minnesota’s Democratic–Farmer–Labor Party.</p>
         <p>Districts don’t always overlap. These official lookups open outside Channel 42; we don’t ask for your address.</p>
         <ul className="representatives-links">{districtLookups.map((link) => <li key={link.href}><OfficialLink link={link} /></li>)}</ul>
       </div>
@@ -160,7 +152,7 @@ export default function Representatives() {
       <ul>{Object.entries(representativePortraits).map(([name, photo]) => <li key={name}>
         <OfficialLink link={{ label: name, href: photo.source }} />: {photo.credit}. {photo.licenseUrl
           ? <OfficialLink link={{ label: photo.license, href: photo.licenseUrl }} />
-          : photo.license}. Resized and displayed as a thumbnail.
+          : photo.license}. Resized for display.
       </li>)}</ul>
     </details>
   </section>;
