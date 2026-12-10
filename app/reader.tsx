@@ -37,6 +37,7 @@ const eventsFragment = "#events";
 const readKey = "moening-news-read-v1";
 const localTopicKey = "channel-42-local-topics-v1";
 const isRepresentativesFragment = (hash: string) => hash === representativesFragment || hash.startsWith(representativesFragment + "-");
+const isExploreFragment = (hash: string) => hash === exploreFragment || hash.startsWith(exploreFragment + "-");
 const dateFromDay = (day: string) => new Date(day + "T12:00:00Z");
 const iso = (value: Date) => value.toISOString().slice(0, 10);
 const monthAt = (day: string, delta = 0) => {
@@ -198,7 +199,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
       else if (hash === shopsFragment) setView("shops");
       else if (hash === foodFragment) setView("food");
       else if (hash === eventsFragment) setView("events");
-      else if (hash === exploreFragment) setView("explore");
+      else if (isExploreFragment(hash)) setView("explore");
     };
     window.addEventListener("hashchange", selectFromFragment);
     const storage = window.setTimeout(() => {
@@ -229,7 +230,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   };
   const choose = (id: View) => {
     if (menuOpen) closeMenu();
-    if (id === "government" || id === "shops" || id === "events" || id === "explore" || id === "food" || id === "representatives" || window.location.hash === eventsFragment || window.location.hash === exploreFragment || window.location.hash === foodFragment || window.location.hash === shopsFragment || isRepresentativesFragment(window.location.hash) || governmentTarget(window.location.hash)) {
+    if (id === "government" || id === "shops" || id === "events" || id === "explore" || id === "food" || id === "representatives" || window.location.hash === eventsFragment || isExploreFragment(window.location.hash) || window.location.hash === foodFragment || window.location.hash === shopsFragment || isRepresentativesFragment(window.location.hash) || governmentTarget(window.location.hash)) {
       const suffix = id === "government" ? governmentFragment : id === "representatives" ? representativesFragment : id === "food" ? foodFragment : id === "shops" ? shopsFragment : id === "events" ? eventsFragment : id === "explore" ? exploreFragment : "";
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + suffix);
     }

@@ -1,8 +1,8 @@
-import { ArrowUpRight, Landmark, LibraryBig, Ticket } from "lucide-react";
+import { ArrowUpRight, Landmark, LibraryBig, Palette, Ticket } from "lucide-react";
 import { exploreGroups, historyCalendarLink } from "../lib/explore";
 import "./explore-view.css";
 
-const groupIcons = { history: Landmark, make: LibraryBig, borrow: Ticket } as const;
+const groupIcons = { history: Landmark, art: Palette, make: LibraryBig, borrow: Ticket } as const;
 
 export default function ExploreView() {
   return <section id="explore" className="explore-view" aria-labelledby="explore-title">
@@ -11,8 +11,11 @@ export default function ExploreView() {
       <h2 id="explore-title">Explore</h2>
       <p>Local places to visit and library perks worth knowing about.</p>
     </div></div>
+    <nav className="explore-jump" aria-label="Jump to an Explore category">
+      {exploreGroups.map(group => <a key={group.id} href={`#explore-${group.id}-title`}>{group.title}</a>)}
+    </nav>
     {exploreGroups.map(group => {
-      const Icon = groupIcons[group.id as keyof typeof groupIcons];
+      const Icon = groupIcons[group.id];
       const heading = `explore-${group.id}-title`;
       return <section className="explore-group" key={group.id} aria-labelledby={heading}>
         <h3 id={heading}><Icon size={19} aria-hidden="true" />{group.title}</h3>
