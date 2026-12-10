@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="42">
   <style>
-    .ink { fill: #542a21; }
-    @media (prefers-color-scheme: dark) { .ink { fill: #fffbf5; } }
+    .ink { fill: #002d5d; }
+    @media (prefers-color-scheme: dark) { .ink { fill: #52c9e8; } }
   </style>
   <g class="ink">
     <path d="M23 5l6 4-2 6v22l5-2 2-4 1 4-6 8h-2v9l5 2-7 6-7-4 2-5v-8H6l-4-5 4-5L23 5zm-3 14L9 37l3 1h8z"/>

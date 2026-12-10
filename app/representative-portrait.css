@@ -23,10 +23,10 @@
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 14px;
-  box-shadow: 0 20px 60px #22171250;
+  box-shadow: 0 20px 60px var(--shadow);
   overscroll-behavior: contain;
 }
-.portrait-dialog::backdrop { background: #21140fc2; }
+.portrait-dialog::backdrop { background: var(--overlay); }
 body:has(.portrait-dialog[open]) { overflow: hidden; }
 .portrait-dialog-bar {
   display: flex;
