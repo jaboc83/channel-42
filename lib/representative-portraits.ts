@@ -1,5 +1,35 @@
 type PortraitCredit = { image: string; source: string; credit: string; license: string; licenseUrl?: string };
 export const representativePortraits: Record<string, PortraitCredit> = {
+  "Luke Hellier": {
+    "image": "/portraits/luke-hellier.webp",
+    "source": "https://www.lakevillemn.gov/428/City-Council",
+    "credit": "City of Lakeville",
+    "license": "Used with permission; all rights reserved"
+  },
+  "John Bermel": {
+    "image": "/portraits/john-bermel.webp",
+    "source": "https://www.lakevillemn.gov/428/City-Council",
+    "credit": "City of Lakeville",
+    "license": "Used with permission; all rights reserved"
+  },
+  "Joshua Lee": {
+    "image": "/portraits/joshua-lee.webp",
+    "source": "https://www.lakevillemn.gov/428/City-Council",
+    "credit": "City of Lakeville",
+    "license": "Used with permission; all rights reserved"
+  },
+  "Michelle Volk": {
+    "image": "/portraits/michelle-volk.webp",
+    "source": "https://www.lakevillemn.gov/428/City-Council",
+    "credit": "City of Lakeville",
+    "license": "Used with permission; all rights reserved"
+  },
+  "Dan Wolter": {
+    "image": "/portraits/dan-wolter.webp",
+    "source": "https://www.lakevillemn.gov/428/City-Council",
+    "credit": "City of Lakeville",
+    "license": "Used with permission; all rights reserved"
+  },
   "Zach Duckworth": {
     "image": "/portraits/zach-duckworth.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Minnesota_State_Senator_Zach_Duckworth.jpg",
