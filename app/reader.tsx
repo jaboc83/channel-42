@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Menu, RotateCw, X } from "lucide-react";
 import { centralDay, centralZone, headlineLookbackDays, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
 import { metroEventLabel } from "../lib/sources";
-import { defaultLocalTopics, localTopicFor, localTopicLabels, localTopicOrder, readLocalTopicPrefs, type LocalTopic, type LocalTopics } from "../lib/local-topics";
+import { defaultLocalTopics, localTopicFor, localTopicLabels, localTopicOrder, matchesLocalTopics, readLocalTopicPrefs, type LocalTopic, type LocalTopicFilter, type LocalTopics } from "../lib/local-topics";
 import { eventWindowEnd, isInsideEventRange, matchesEventType } from "../lib/featured-calendar";
 import { foodFragment } from "../lib/food";
 import FoodView from "./food-view";
@@ -220,7 +220,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
     }
     setView(id); setSource("all"); setLimit(20);
   };
-  const changeLocalTopic = (topic: LocalTopic, shown: boolean) => {
+  const changeLocalTopic = (topic: LocalTopicFilter, shown: boolean) => {
     const next = { ...localTopics, [topic]: shown };
     setLocalTopics(next);
     setSource("all");
@@ -230,8 +230,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
   const candidates = brief?.headlines.filter(item => {
     if (view === "state") return item.topics.includes("state");
     if (view !== "local") return false;
-    const category = localTopicFor(item.topics);
-    return category !== undefined && localTopics[category];
+    return matchesLocalTopics(item.topics, localTopics);
   }) ?? [];
   const choices = [...new Set(candidates.map(item => item.source))].sort();
   const chosenSource = choices.includes(source) ? source : "all";
@@ -296,7 +295,7 @@ export default function Reader({ initialBrief }: { initialBrief: Brief }) {
         <div className="story-toolbar"><span>{brief ? `${visible.length} ${visible.length === 1 ? "headline" : "headlines"} · past ${headlineLookbackDays} days` : "Headlines"}</span>
           <label><input type="checkbox" checked={showRead} onChange={event => setShowRead(event.target.checked)} /> Show read{hidden ? ` (${hidden})` : ""}</label>
         </div>
-        {!visible.length && <p className="empty">{loading && !brief ? "Loading headlines…" : failed && !brief ? "No feed data loaded yet." : view === "local" && !localTopicOrder.some(topic => localTopics[topic]) ? "Turn on a topic to see headlines." : hidden ? "You’re caught up here." : "No recent headlines in this view."}</p>}
+        {!visible.length && <p className="empty">{loading && !brief ? "Loading headlines…" : failed && !brief ? "No feed data loaded yet." : hidden ? "You’re caught up here." : view === "local" && !localTopicOrder.some(topic => localTopics[topic]) ? "No recent Around town headlines. Turn on a topic to see more." : "No recent headlines in this view."}</p>}
         <div className="story-list">{visible.slice(0, limit).map(headline => <Story key={headline.id} headline={headline} isRead={read.has(headline.id)} category={view === "local" ? localTopicFor(headline.topics) : undefined} toggle={() => toggle(headline.id)} />)}</div>
         {visible.length > limit && <button type="button" className="show-more" onClick={() => setLimit(limit + 20)}>Show more headlines</button>}
       </>}
