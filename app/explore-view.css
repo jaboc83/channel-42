@@ -82,3 +82,25 @@
   padding: .13rem .38rem;
   font-size: .76rem;
 }
+
+/* Match the Local topic grid on phones without implying that these links filter cards. */
+@media (max-width: 600px) {
+  .explore-view > .section-title { margin-bottom: .8rem; }
+  .explore-jump {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  .explore-jump a {
+    min-inline-size: 0;
+    min-block-size: 46px;
+    padding: .4rem .65rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+  .explore-jump a:hover,
+  .explore-jump a:focus-visible { text-decoration: underline; }
+  .explore-jump a:nth-child(odd):last-child { grid-column: 1 / -1; }
+  .explore-view > .explore-group:first-of-type { margin-block-start: 1rem; }
+}
