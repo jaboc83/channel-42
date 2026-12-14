@@ -8,6 +8,11 @@ const americanaAddress = "5036 France Ave S, Edina, MN";
 
 export const foodRoster: readonly FoodEntry[] = [
   {
+    title: "IndiHut Veggie Kitchen", address: "17659 Glasgow Ave, Lakeville, MN 55044", city: "Lakeville", cuisine: "Vegetarian Indian", kind: "opened",
+    day: "2026-10-27", dateBasis: "reported", source: "Bring Me The News",
+    href: "https://bringmethenews.com/minnesota-lifestyle/minnesota-restaurant-openings-and-closings-for-october-2026",
+  },
+  {
     title: "Italian Butcher at Revolve Hall", address: revolveAddress, city: "Apple Valley", cuisine: "Italian", kind: "opened",
     day: "2026-11-06", dateBasis: "actual", source: "South Metro Scoop", href: revolveArticle,
   },

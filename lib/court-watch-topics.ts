@@ -8,10 +8,10 @@ export const courtTopics: Record<string, { issue: string; source: string }> = {
   "25-840": { issue: "Whether parents have standing to challenge Washington laws they say interfere with decisions about their children’s gender-related care.", source: qp + "25-00840qp.pdf" },
   "25-1311": { issue: "Whether civil contempt requires violating a clear instruction in a court order, rather than the order’s intent.", source: qp + "25-01311qp.pdf" },
 };
-export const courtCalendarChecked = "2026-12-09";
+export const courtCalendarChecked = "2026-12-14";
 export const januaryCalendar = courtOrigin + "/oral_arguments/argument_calendars/MonthlyArgumentCalJanuary2027.pdf";
 export const scheduledCases = [
-  { day: "2027-01-11", docket: "25-1223", title: "Montoya Palacios v. Liggins" },
+  { day: "2027-01-11", docket: "25-1223", title: "Montoya Palacios v. Guadian" },
   { day: "2027-01-11", docket: "25-1311", title: "Apple Inc. v. Epic Games, Inc." },
   { day: "2027-01-12", docket: "24-1016", title: "Riseandshine Corp. v. PepsiCo, Inc." },
   { day: "2027-01-13", docket: "25-6623", title: "Kian v. Florida" },
