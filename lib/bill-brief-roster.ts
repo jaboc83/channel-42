@@ -1,9 +1,10 @@
 import type { BillBrief, EvidenceLink } from "./bill-briefs.ts";
 
 const link = (label: string, href: string): EvidenceLink => ({ label, href });
-const checkedOn = "2026-12-10";
-const federalVote = "The House listed it for possible consideration under a fast-track procedure the week of Dec. 14. No bill-specific vote time was verified.";
-const houseList = link("Official House floor list", "https://docs.house.gov/floor/Default.aspx?date=2026-12-14");
+const checkedOn = "2026-12-14";
+const federalVote = "Listed for possible House consideration Dec. 15 or later that week. No bill-specific vote time was verified.";
+const mondayVote = "Listed for possible House consideration Monday, Dec. 14, with votes deferred to 5:30 p.m. Central. No bill-specific vote time or result was verified at review.";
+const leaderSchedule = link("House Majority Leader’s schedule", "https://www.majorityleader.gov/schedule/weekly-schedule.htm");
 function federal(number: number, chamber: "hr" | "s") {
   const id = chamber + number;
   return {
@@ -14,12 +15,24 @@ function federal(number: number, chamber: "hr" | "s") {
 }
 const billText = (id: string) => link("Official text on GovInfo", `https://www.govinfo.gov/content/pkg/BILLS-119${id}/xhtml/BILLS-119${id}.html`);
 const federalStatus = (type: "s" | "hr", id: number, text: string) => ({
-  text, nextVote: federalVote, voteSource: houseList,
+  text, nextVote: [255, 2805, 2666].includes(id) ? mondayVote : federalVote, voteSource: leaderSchedule,
   source: link("Official bill action record", `https://www.govinfo.gov/bulkdata/BILLSTATUS/119/${type}/BILLSTATUS-119${type}${id}.xml`),
 });
 
 // Reviewed bill versions and dated statuses. Maintenance requirements: docs/bill-briefs.md.
 export const legislationBriefs: readonly BillBrief[] = [
+  {
+    ...federal(2666, "s"), title: "Coordinate efforts against unlawful robocalls from abroad",
+    version: link("Official text posted for House consideration", "https://docs.house.gov/billsthisweek/20261214/BILLS-119s2666es.pdf"),
+    versionLabel: "Senate-passed text posted for the House floor",
+    does: "Requires the Federal Communications Commission to set up a government and industry task force and report to Congress on ways to curb unlawful robocalls from abroad. It does not automatically block calls.",
+    legalChange: "Changes one federal notice about tracing suspected illegal calls from annual to every three years. It adds protections from legal liability for certain information-sharing by the designated industry tracing group and requires rules for bonds of up to $100,000 for certain voice providers.",
+    affected: "Phone users could benefit if enforcement improves. Federal agencies and the tracing group would take on new responsibilities, and some voice providers could have to post a bond.",
+    fiscal: { basis: "earlier-estimate", text: "For the earlier committee version, CBO estimated less than $500,000 in net federal implementation costs over 2026–2031, subject to appropriations. It could not determine the costs of the private-sector mandates.", source: link("CBO committee-version estimate", "https://www.cbo.gov/publication/62470") },
+    arguments: { basis: "analysis", for: "Better coordination and bonding could make it easier to identify and deter unlawful callers.", against: "Bonds could burden affected providers, and immunity could reduce legal recourse for covered disclosures. A task force report does not guarantee fewer calls." },
+    status: federalStatus("s", 2666, "The Senate passed it August 3, 2026. The House received it and held it at the desk August 10. No House passage was verified at review."),
+    sources: [],
+  },
   {
     ...federal(2805, "hr"), title: "Coordinate federal broadband programs",
     version: link("Official text posted for House consideration", "https://docs.house.gov/billsthisweek/20261214/h2805_rh_xml.pdf"),
@@ -42,7 +55,7 @@ export const legislationBriefs: readonly BillBrief[] = [
     affected: "The amendment would bind lawmakers and election officials. The text does not add a new step for eligible voters. Any specific voter verification steps would depend on later implementing legislation.",
     fiscal: { basis: "no-verified-estimate", text: "The resolution does not appropriate money or specify a new verification program. No official cost estimate was verified." },
     arguments: { basis: "analysis", for: "Making the rule constitutional would give it a uniform, durable basis that Congress could not change through ordinary legislation.", against: "Federal law already generally bars the practice, so a constitutional amendment may be unnecessary. Putting the rule in the Constitution would also make future changes more difficult." },
-    status: { text: "Referred to the House Judiciary Committee on March 19, 2026. It has not been adopted. A proposed amendment requires two-thirds support in both chambers and ratification by conventions in three-fourths of the states.", nextVote: "Listed for possible House consideration the week of Dec. 14. No resolution-specific vote time was verified.", source: link("Official resolution action record", "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hjres/BILLSTATUS-119hjres152.xml"), voteSource: houseList },
+    status: { text: "Referred to the House Judiciary Committee on March 19, 2026. It has not been adopted. A proposed amendment requires two-thirds support in both chambers and ratification by conventions in three-fourths of the states.", nextVote: "Listed for possible House consideration Dec. 15 or later that week. No resolution-specific vote time was verified.", source: link("Official resolution action record", "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hjres/BILLSTATUS-119hjres152.xml"), voteSource: leaderSchedule },
     sources: [link("Current federal law (18 U.S.C. § 611)", "https://uscode.house.gov/us/usc/119-136/t18/s611/"), link("Amendment process (Article V)", "https://constitution.congress.gov/browse/article-5/")],
   },
   {
@@ -103,8 +116,8 @@ export const legislationBriefs: readonly BillBrief[] = [
   },
   {
     ...federal(255, "hr"), title: "Rename a VA outpatient clinic in Lubbock",
-    version: billText("hr255ih"), versionLabel: "Introduced text posted for the floor",
-    does: "Names the existing Department of Veterans Affairs outpatient clinic in Lubbock, Texas, for General Bernie Mittemeyer.",
+    version: link("Official amended floor text", "https://docs.house.gov/billsthisweek/20261214/H255_SUS_xml.pdf"), versionLabel: "Replacement text posted for the House floor",
+    does: "Names the existing Department of Veterans Affairs outpatient clinic in Lubbock, Texas, the Lieutenant General Bernie Mittemeyer VA Clinic.",
     legalChange: "Updates federal references to that clinic. It does not change which veterans are eligible or what care they can receive.",
     affected: "Veterans and staff using the clinic, and agencies that update its signs, maps and records.",
     fiscal: { basis: "no-verified-estimate", text: "The bill does not appropriate money. Signs and documents may need updating; no cost total was verified." },

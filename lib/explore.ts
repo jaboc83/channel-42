@@ -1,5 +1,5 @@
 export const exploreFragment = "#explore";
-export const exploreChecked = "2026-12-09";
+export const exploreChecked = "2026-12-14";
 
 export const historyCalendarLink = {
   label: "Dakota County Historical Society events",
@@ -104,6 +104,9 @@ export const exploreGroups: readonly ExploreGroup[] = [
   },
   {
     id: "make", title: "Make something", cards: [
+      { title: "Dakota County Seed Library", location: "Farmington and Kaposia libraries", access: "Free for Dakota County residents",
+        description: "Take up to five seed packets per person without a library card. Native seeds are typically available starting in January, and other seeds starting the first weekend in March, while supplies last. Check branch hours before visiting.",
+        links: [{ label: "Seed selection and checkout rules", href: library + "/seed-library" }] },
       { title: "Sew at the library", location: "Lakeville · Heritage Library", access: "Reserve equipment",
         description: "Use an iLAB sewing machine or serger to mend clothes or work on a project. Bring your own fabric and thread.",
         links: [heritageReservations, lab] },

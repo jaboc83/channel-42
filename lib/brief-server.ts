@@ -1,3 +1,4 @@
+import { curatedLocalCalendar } from "./calendar-curated-local.ts";
 import { eventWindowEnd, identifyMarketEvent, restaurantOpeningEvents } from "./featured-calendar.ts";
 import { majorSportsCalendars } from "./calendar-major-sports.ts";
 import { loonsLynxFrostCalendars } from "./calendar-loons-lynx-frost.ts";
@@ -71,7 +72,7 @@ async function makeBrief(): Promise<Brief> {
   const today = centralDay(now);
   const until = eventWindowEnd(today);
   const window = { now, today, until };
-  const featuredSources = [...orchestraCalendars, ...majorSportsCalendars, ...loonsLynxFrostCalendars, ...farmersMarketCalendars, historyCalendar, northfieldSeasonalCalendar];
+  const featuredSources = [...orchestraCalendars, ...majorSportsCalendars, ...loonsLynxFrostCalendars, ...farmersMarketCalendars, historyCalendar, northfieldSeasonalCalendar, curatedLocalCalendar];
   const [news, calendars, featured, northfieldFood] = await Promise.all([
     Promise.all(newsSources.map((source) => loadNews(source, +now))),
     Promise.all(calendarSources.map(source => load(source, async current => parseEvents(await download(current.url), current), +now))),
