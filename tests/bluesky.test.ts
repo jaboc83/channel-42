@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { combineSocial, parseBluesky } from "../lib/bluesky.ts";
+import { combineSocial, featuredArtist, parseBluesky, parseFeaturedArtist } from "../lib/bluesky.ts";
 
 const now = new Date("2026-12-09T20:00:00Z");
 function post(key: string, text: string, overrides: Record<string, unknown> = {}) {
@@ -64,4 +64,32 @@ test("Bluesky keeps attached photo thumbnails local and preserves alt text", () 
   ]);
   assert.deepEqual(result[1].images, result[0].images);
   assert.equal(result[2].images, undefined);
+});
+
+test("Pants includes captionless originals with safe images, not text, old posts, reposts, or replies", () => {
+  const did = featuredArtist.did;
+  const images = { $type: "app.bsky.embed.images#view", images: [
+    { thumb: `https://cdn.bsky.app/img/feed_thumbnail/plain/${did}/bafyreia@jpeg`, alt: "Dog in a winter coat" },
+  ] };
+  const own = (key: string, overrides: Record<string, unknown> = {}) => post(key, "", {
+    uri: `at://${did}/app.bsky.feed.post/${key}`, author: { handle: featuredArtist.handle, did }, embed: images, ...overrides,
+  });
+  const feed = parseFeaturedArtist({ feed: [
+    { post: own("comic") },
+    { post: own("text", { embed: undefined }) },
+    { post: own("wrong-did", { author: { handle: featuredArtist.handle, did: "did:plc:wrong" } }) },
+    { post: own("wrong-uri", { uri: "at://did:plc:wrong/app.bsky.feed.post/wrong-uri" }) },
+    { post: own("repost"), reason: { $type: "app.bsky.feed.defs#reasonRepost" } },
+    { post: own("reply"), reply: {} },
+    { post: own("record-reply", { record: { createdAt: now.toISOString(), reply: {} } }) },
+    { post: own("moderated", { labels: [{ val: "!no-unauthenticated" }] }) },
+    { post: own("older", { record: { createdAt: "2026-11-17T19:00:00Z" } }) },
+    { post: own("stale", { record: { createdAt: "2026-09-01T19:00:00Z" } }) },
+  ] }, now);
+  assert.deepEqual(feed.map(({ href }) => href), ["comic", "older"].map(id => featuredArtist.href + "/post/" + id));
+  assert.equal(feed[0].tag, "Pants");
+  assert.equal(feed[0].text, "");
+  assert.ok(feed[0].images?.[0].src.startsWith("/api/social-image?"));
+  assert.equal(feed[0].images?.[0].alt, "Dog in a winter coat");
+  assert.throws(() => parseFeaturedArtist({ message: "error" }, now));
 });

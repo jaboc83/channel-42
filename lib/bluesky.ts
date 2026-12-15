@@ -2,14 +2,23 @@ import { blueskyImageSrc } from "./bluesky-images.ts";
 
 export const minnesotaTags = ["Minnesota", "TwinCities", "DakotaCounty", "MNwx"] as const;
 export type MinnesotaTag = (typeof minnesotaTags)[number];
+export const featuredArtist = {
+  did: "did:plc:hkxtqxfvk4xh2roqbkebmoiq",
+  handle: "pantspants.bsky.social",
+  name: "Mr. Joshua",
+  href: "https://bsky.app/profile/pantspants.bsky.social",
+} as const;
+
 export type SocialImage = { src: string; alt: string };
 export type SocialPost = {
   id: string; handle: string; displayName: string; href: string; text: string;
-  published: string; tag: MinnesotaTag; images?: SocialImage[];
+  published: string; tag: MinnesotaTag | "Pants"; images?: SocialImage[];
 };
+export type SocialFeedState = "live" | "cached" | "unavailable";
 export type SocialFeedData = {
   checkedAt: string; posts: SocialPost[];
-  tags: { tag: MinnesotaTag; state: "live" | "cached" | "unavailable" }[];
+  tags: { tag: MinnesotaTag; state: SocialFeedState }[];
+  artist?: { state: SocialFeedState; posts: SocialPost[] };
 };
 
 const isRecord = (x: unknown): x is Record<string, unknown> => Boolean(x && typeof x === "object" && !Array.isArray(x));
@@ -45,7 +54,18 @@ function attachedImages(value: unknown): SocialImage[] {
 const localContext = /\b(?:minnesota|mn|twin cities|lakeville|apple valley|burnsville|eagan|hastings|inver grove heights|rosemount|farmington|mendota heights|south st\. paul|west st\. paul|lebanon hills)\b/i;
 export function parseBluesky(payload: unknown, tag: MinnesotaTag, now: Date): SocialPost[] {
   if (!isRecord(payload) || !Array.isArray(payload.posts)) throw Error("Invalid Bluesky response");
-  return payload.posts.flatMap((item): SocialPost[] => {
+  return parsePosts(payload.posts, tag, now);
+}
+
+export function parseFeaturedArtist(payload: unknown, now: Date): SocialPost[] {
+  if (!isRecord(payload) || !Array.isArray(payload.feed)) throw Error("Invalid Bluesky author feed");
+  return parsePosts(payload.feed.flatMap(entry =>
+    isRecord(entry) && !entry.reason && !entry.reply ? [entry.post] : []), "Pants", now);
+}
+
+function parsePosts(items: unknown[], tag: SocialPost["tag"], now: Date): SocialPost[] {
+  const isArtist = tag === "Pants";
+  return items.flatMap((item): SocialPost[] => {
     if (!isRecord(item) || !isRecord(item.record) || !isRecord(item.author) ||
       hidden(item.labels) || hidden(item.author.labels) || (isRecord(item.record.labels) && hidden(item.record.labels.values))) return [];
     const { record, author, uri } = item;
@@ -53,13 +73,15 @@ export function parseBluesky(payload: unknown, tag: MinnesotaTag, now: Date): So
     const handle = typeof author.handle === "string" ? author.handle : "";
     const text = typeof record.text === "string" ? record.text.trim() : "";
     const createdAt = typeof record.createdAt === "string" ? Date.parse(record.createdAt) : NaN;
+    const images = attachedImages(item.embed);
     if (!rkey || !/^[a-z0-9][a-z0-9.-]*\.[a-z0-9-]+$/i.test(handle) || handle.length > 160 ||
-      !text || text.length > 1200 || record.reply || !Number.isFinite(createdAt) ||
-      createdAt < +now - 10 * 86400000 || createdAt > +now + 3600000 ||
-      !explicitTags(record, text).has(tag.toLowerCase()) ||
+      (!isArtist && !text) || text.length > 1200 || record.reply || !Number.isFinite(createdAt) ||
+      createdAt < +now - (isArtist ? 45 : 10) * 86400000 || createdAt > +now + 3600000 ||
+      (isArtist
+        ? author.did !== featuredArtist.did || !String(uri).startsWith(`at://${featuredArtist.did}/`) || !images.length
+        : !explicitTags(record, text).has(tag.toLowerCase())) ||
       (tag === "DakotaCounty" && !localContext.test(text) && !explicitTags(record, text).has("minnesota"))) return [];
     const displayName = typeof author.displayName === "string" ? author.displayName.trim().slice(0, 80) : "";
-    const images = attachedImages(item.embed);
     return [{ id: String(uri), handle, displayName: displayName || handle, href: `https://bsky.app/profile/${handle}/post/${rkey}`,
       text, tag, published: new Date(createdAt).toISOString(), ...(images.length ? { images } : {}) }];
   }).sort((a,b) => b.published.localeCompare(a.published));
