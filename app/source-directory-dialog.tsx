@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type MouseEvent, type ReactNode } from "react";
-import { minnesotaTags } from "../lib/bluesky";
+import { featuredArtist, minnesotaTags } from "../lib/bluesky";
 import { northfieldFoodSource } from "../lib/food";
 import { shopsEditorialSources } from "../lib/shops";
 import type { Brief, FeedStatus } from "../lib/feed-model";
@@ -90,8 +90,9 @@ export default function SourceDirectoryDialog({ brief }: { brief?: Brief }) {
           <ul>{extraLinks.map(source => <li key={source.name}><SourceLink href={source.url}>{source.name}</SourceLink></li>)}</ul>
         </section>
         <section className="directory">
-          <h3>Bluesky hashtags</h3>
-          <ul>{minnesotaTags.map(tag => <li key={tag}><SourceLink href={`https://bsky.app/hashtag/${tag}`}>#{tag}</SourceLink></li>)}</ul>
+          <h3>Bluesky</h3>
+          <ul>{minnesotaTags.map(tag => <li key={tag}><SourceLink href={`https://bsky.app/hashtag/${tag}`}>#{tag}</SourceLink></li>)}
+            <li><SourceLink href={featuredArtist.href}>Mr. Joshua (Pants) · illustrated posts</SourceLink></li></ul>
         </section>
       </div>
     </dialog>
