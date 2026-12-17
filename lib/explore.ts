@@ -28,6 +28,15 @@ const lab = { label: "Equipment and rules", href: library + "/ilab" };
 export const exploreGroups: readonly ExploreGroup[] = [
   {
     id: "history", title: "Local history", cards: [
+      { title: "Hoċokata Ṫi: Dwellers of the Spirit Lake", location: "Shakopee · 2300 Tiwahe Circle", access: "Timed tickets · Check hours",
+        description: "Visit the Shakopee Mdewakanton Sioux Community’s public exhibit on Mdewakanton Dakota history and culture, including creation stories and seasonal lifeways.",
+        links: [{ label: "Public exhibit", href: "https://hocokatati.org/exhibits-collections/mdewakanton-dwellers-of-the-spirit-lake/" },
+          { label: "Hours and tickets", href: "https://hocokatati.ticketspice.com/httickets" }] },
+      { title: "The Bakken Museum", location: "Minneapolis · 3537 Zenith Ave. S.", access: "Museum admission · Check hours",
+        description: "Explore Mary Shelley’s life and an illustrated story puzzle, then see a ten-minute Frankenstein object theater show that may frighten children under nine.",
+        links: [{ label: "Hours and admission", href: "https://thebakken.org/visit" },
+          { label: "Mary & Her Monster", href: "https://thebakken.org/exhibit/mary-her-monster" },
+          { label: "Frankenstein’s Laboratory", href: "https://thebakken.org/exhibit/frankenstein-laboratory" }] },
       { title: "Lakeville Area Historical Society Museum", location: "Lakeville · Heritage Center", access: "Free admission",
         description: "See photographs and artifacts from Lakeville’s past at 20110 Holyoke Avenue. Check the museum page for visiting hours and how to arrange a tour.",
         links: [{ label: "Plan your visit", href: "https://www.mnlahs.org/museum" }] },
