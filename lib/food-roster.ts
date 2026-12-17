@@ -8,6 +8,14 @@ const americanaAddress = "5036 France Ave S, Edina, MN";
 
 export const foodRoster: readonly FoodEntry[] = [
   {
+    title: "Shandiz Persian Grill", address: "15090 Claret Ave, Rosemount, MN 55068", city: "Rosemount", cuisine: "Persian · Halal", kind: "opened", day: "2026-12-13", dateBasis: "reported",
+    source: "South Metro Scoop", href: "https://www.southmetroscoop.com/blog/rosemount-shandiz-persian-grill-opens-claret-ave",
+  },
+  {
+    title: "Juicy’s Famous Fair Food", address: "321 South Avenue, Mall of America, Bloomington, MN 55425", city: "Bloomington", cuisine: "American fair food", kind: "opened", day: "2026-12-03", dateBasis: "reported",
+    source: "Bring Me The News", href: "https://bringmethenews.com/minnesota-lifestyle/new-restaurant-serving-state-fair-favorites-year-round-opens-at-mall-of-america",
+  },
+  {
     title: "IndiHut Veggie Kitchen", address: "17659 Glasgow Ave, Lakeville, MN 55044", city: "Lakeville", cuisine: "Vegetarian Indian", kind: "opened",
     day: "2026-10-27", dateBasis: "reported", source: "Bring Me The News",
     href: "https://bringmethenews.com/minnesota-lifestyle/minnesota-restaurant-openings-and-closings-for-october-2026",
@@ -47,10 +55,6 @@ export const foodRoster: readonly FoodEntry[] = [
   {
     title: "B&L Pizza", address: "514 Division St S, Northfield, MN", city: "Northfield", cuisine: "Pizza", kind: "closed", day: "2026-11-15", dateBasis: "actual",
     source: "Bring Me The News", href: "https://bringmethenews.com/minnesota-lifestyle/northfield-staple-bl-pizza-closes-after-25-years",
-  },
-  {
-    title: "Boil Seafood", address: "17629 Cedar Ave, Lakeville, MN", city: "Lakeville", cuisine: "Cajun seafood", kind: "planned", day: "2026-12-10", dateBasis: "planned",
-    source: "South Metro Scoop", href: "https://www.southmetroscoop.com/blog/boil-seafood-lakeville-cedar-ave-coming-soon",
   },
   {
     title: "Crisp & Green", address: "8090 Old Carriage Ct, Suite C, Shakopee, MN 55379", city: "Shakopee", cuisine: "Salads & grain bowls", kind: "planned", day: "2026-12-11", dateBasis: "planned",

@@ -1,10 +1,8 @@
 import type { BillBrief, EvidenceLink } from "./bill-briefs.ts";
 
 const link = (label: string, href: string): EvidenceLink => ({ label, href });
-const checkedOn = "2026-12-14";
-const federalVote = "Listed for possible House consideration Dec. 15 or later that week. No bill-specific vote time was verified.";
-const mondayVote = "Listed for possible House consideration Monday, Dec. 14, with votes deferred to 5:30 p.m. Central. No bill-specific vote time or result was verified at review.";
-const leaderSchedule = link("House Majority Leader’s schedule", "https://www.majorityleader.gov/schedule/weekly-schedule.htm");
+const checkedOn = "2026-12-17";
+const noNextVote = "No further bill-specific vote was posted in the calendars reviewed.";
 function federal(number: number, chamber: "hr" | "s") {
   const id = chamber + number;
   return {
@@ -15,7 +13,7 @@ function federal(number: number, chamber: "hr" | "s") {
 }
 const billText = (id: string) => link("Official text on GovInfo", `https://www.govinfo.gov/content/pkg/BILLS-119${id}/xhtml/BILLS-119${id}.html`);
 const federalStatus = (type: "s" | "hr", id: number, text: string) => ({
-  text, nextVote: [255, 2805, 2666].includes(id) ? mondayVote : federalVote, voteSource: leaderSchedule,
+  text, nextVote: noNextVote,
   source: link("Official bill action record", `https://www.govinfo.gov/bulkdata/BILLSTATUS/119/${type}/BILLSTATUS-119${type}${id}.xml`),
 });
 
@@ -30,7 +28,7 @@ export const legislationBriefs: readonly BillBrief[] = [
     affected: "Phone users could benefit if enforcement improves. Federal agencies and the tracing group would take on new responsibilities, and some voice providers could have to post a bond.",
     fiscal: { basis: "earlier-estimate", text: "For the earlier committee version, CBO estimated less than $500,000 in net federal implementation costs over 2026–2031, subject to appropriations. It could not determine the costs of the private-sector mandates.", source: link("CBO committee-version estimate", "https://www.cbo.gov/publication/62470") },
     arguments: { basis: "analysis", for: "Better coordination and bonding could make it easier to identify and deter unlawful callers.", against: "Bonds could burden affected providers, and immunity could reduce legal recourse for covered disclosures. A task force report does not guarantee fewer calls." },
-    status: federalStatus("s", 2666, "The Senate passed it August 3, 2026. The House received it and held it at the desk August 10. No House passage was verified at review."),
+    status: federalStatus("s", 2666, "The Senate passed it Aug. 3, 2026, and the House passed it Dec. 14 by voice vote without amendment. Enactment was not confirmed in the official action record reviewed."),
     sources: [],
   },
   {
@@ -42,7 +40,7 @@ export const legislationBriefs: readonly BillBrief[] = [
     affected: "Federal agencies would do the planning. State, local and Tribal governments that apply for broadband support could benefit if it becomes easier to use the existing programs. Effects on households would depend on implementation.",
     fiscal: { basis: "earlier-estimate", text: "CBO estimated about $5 million for the committee version over 2027–2031, if Congress provides the funds. That estimate is for the version ordered reported, not a separate score of the posted floor text.", source: link("CBO estimate", "https://www.cbo.gov/publication/62863") },
     arguments: { basis: "analysis", for: "Coordinating existing programs could reduce duplicate work and help communities find funding or navigate permits.", against: "The strategy and reporting take staff time and money without guaranteeing more connections or lower prices." },
-    status: federalStatus("hr", 2805, "The House Energy and Commerce Committee voted 34–0 to advance it on Sept. 16, 2026. It has not passed the House."),
+    status: federalStatus("hr", 2805, "The House passed it Dec. 14 by voice vote. The Senate passed it without amendment by unanimous consent Dec. 16. Enactment was not confirmed in the official action record reviewed."),
     sources: [link("Official committee vote", "https://docs.house.gov/meetings/IF/IF00/20260916/119573/CRPT-119-IF00-Vote015-20260916.pdf")],
   },
   {
@@ -55,7 +53,7 @@ export const legislationBriefs: readonly BillBrief[] = [
     affected: "The amendment would bind lawmakers and election officials. The text does not add a new step for eligible voters. Any specific voter verification steps would depend on later implementing legislation.",
     fiscal: { basis: "no-verified-estimate", text: "The resolution does not appropriate money or specify a new verification program. No official cost estimate was verified." },
     arguments: { basis: "analysis", for: "Making the rule constitutional would give it a uniform, durable basis that Congress could not change through ordinary legislation.", against: "Federal law already generally bars the practice, so a constitutional amendment may be unnecessary. Putting the rule in the Constitution would also make future changes more difficult." },
-    status: { text: "Referred to the House Judiciary Committee on March 19, 2026. It has not been adopted. A proposed amendment requires two-thirds support in both chambers and ratification by conventions in three-fourths of the states.", nextVote: "Listed for possible House consideration Dec. 15 or later that week. No resolution-specific vote time was verified.", source: link("Official resolution action record", "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hjres/BILLSTATUS-119hjres152.xml"), voteSource: leaderSchedule },
+    status: { text: "The House motion to pass it failed 250–173 on Dec. 16 (roll call 372), short of the two-thirds threshold. A proposed amendment requires two-thirds support in both chambers and ratification by conventions in three-fourths of the states.", nextVote: noNextVote, source: link("Official resolution action record", "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hjres/BILLSTATUS-119hjres152.xml") },
     sources: [link("Current federal law (18 U.S.C. § 611)", "https://uscode.house.gov/us/usc/119-136/t18/s611/"), link("Amendment process (Article V)", "https://constitution.congress.gov/browse/article-5/")],
   },
   {
@@ -66,11 +64,11 @@ export const legislationBriefs: readonly BillBrief[] = [
     affected: "People and organizations placed on the sanctions list, federal agencies enforcing the restrictions, and banks and businesses that deal with listed parties. Any benefit to victims would come indirectly through investigation and pressure.",
     fiscal: { basis: "earlier-estimate", text: "For the Senate committee version, CBO estimated less than $500,000 in report costs over 2026–2031 if funded, and a net federal deficit reduction of less than $500,000 over 2026–2036. That is not a score of the Senate-passed text.", source: link("CBO estimate", "https://www.cbo.gov/publication/62605") },
     arguments: { basis: "analysis", for: "Targeted restrictions could impose consequences without broadly restricting trade.", against: "Identifying responsible parties is difficult, compliance takes resources, and U.S. sanctions do not guarantee accountability abroad." },
-    status: federalStatus("s",4009,"The Senate passed it Sept. 28, 2026. The House received it and held it at the desk Oct. 5. It is not law."),
+    status: federalStatus("s",4009,"The Senate passed it Sept. 28, 2026. The House passed it without amendment by voice vote Dec. 16. Enactment was not confirmed in the official action record reviewed."),
     sources: [link("Senate passage in the Congressional Record","https://www.govinfo.gov/content/pkg/CREC-2026-09-28/html/CREC-2026-09-28-pt1-PgS5120-5.htm")],
   },
   {
-    ...federal(3307, "hr"), title: "U.S. cooperation in the eastern Mediterranean",
+    ...federal(3307, "hr"), checkedOn: "2026-12-14", showThrough: "2026-12-16", title: "U.S. cooperation in the eastern Mediterranean",
     version: billText("hr3307ih"), versionLabel: "Introduced text posted for the floor",
     does: "Tells the State Department to prioritize energy security and defense cooperation with Egypt, Greece, Cyprus and Israel. It allows talks with regional partners and requires studies and reports to Congress.",
     legalChange: "Adds diplomacy, studies and reporting duties alongside existing regional cooperation policy. It does not approve a construction project or create an entitlement.",
@@ -88,7 +86,7 @@ export const legislationBriefs: readonly BillBrief[] = [
     affected: "Taiwan, federal agencies, Congress and allied governments involved in certain transfers.",
     fiscal: { basis: "earlier-estimate", text: "For the committee version, CBO estimated less than $500,000 in direct spending changes and less than $500,000 for the report over 2026–2030 if funded, with no change in federal revenue.", source: link("CBO estimate", "https://www.cbo.gov/publication/61917") },
     arguments: { basis: "analysis", for: "Shorter review could reduce delays and make coordination easier.", against: "A shorter notice period leaves Congress less time to scrutinize individual transfers, and faster transfers could heighten regional tensions." },
-    status: federalStatus("s",1744,"The Senate passed it Dec. 11, 2025. The House received it and held it at the desk Dec. 15. It is not law."),
+    status: federalStatus("s",1744,"The Senate passed it Dec. 11, 2025. The House passed it without amendment by voice vote Dec. 16, 2026. Enactment was not confirmed in the official action record reviewed."),
     sources: [],
   },
   {
@@ -100,7 +98,7 @@ export const legislationBriefs: readonly BillBrief[] = [
     affected: "Trafficking survivors who may qualify for housing, employment or educational assistance; schools and community organizations that may receive grants; federal agencies and overseas aid partners.",
     fiscal: { basis: "earlier-estimate", text: "The floor text sets aside up to $35 million a year in authorization for housing grants and $5 million a year for the hotline, public education and cybersecurity. Authorization is not spending. CBO’s earlier committee-version estimate was $654 million over 2026–2030 and $419 million over 2031–2035 if funded; those figures do not score this floor text.", source: link("CBO estimate of the committee version", "https://www.cbo.gov/publication/61603") },
     arguments: { basis: "mixed", for: "The sponsor and survivor advocates say training and survivor services can help identify trafficking and avoid punishing the people it harms.", against: "Larger authorizations compete with other uses of federal money. Oversight matters to make sure aid reaches survivors. No documented opposition to this text was verified.", sources: [link("Sponsor and advocates’ statements", "https://chrissmith.house.gov/news/documentsingle.aspx?DocumentID=415540")] },
-    status: federalStatus("hr",1144,"The House Foreign Affairs Committee voted to advance an amended bill July 22, 2025. It has not passed the House in this Congress."),
+    status: federalStatus("hr",1144,"The House passed the amended bill 376–44 on Dec. 16 (roll call 369). That vote did not enact the bill."),
     sources: [],
   },
   {
@@ -111,7 +109,7 @@ export const legislationBriefs: readonly BillBrief[] = [
     affected: "Children and parents in immigration proceedings, prospective sponsors, detention providers, state regulators and federal agencies.",
     fiscal: { basis: "no-verified-estimate", text: "More detention, screening and hearings could increase costs; faster returns could reduce some placements. The net effect isn’t verified." },
     arguments: { basis: "analysis", for: "Keeping specified families in the same facility avoids separating them during proceedings, and a common screening process may make enforcement more consistent.", against: "Detention and fewer state safeguards could harm children; faster returns could make protection claims harder, and broader information sharing could deter sponsors." },
-    status: federalStatus("hr",11158,"It was referred to the House Judiciary Committee Nov. 24, 2026. It has not passed the House."),
+    status: federalStatus("hr",11158,"A House motion to pass the bill under suspension of the rules failed 204–213 on Dec. 16 (roll call 370), short of the two-thirds threshold."),
     sources: [link("Current law on unaccompanied children","https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title8-section1232&num=0&edition=prelim")],
   },
   {
@@ -122,7 +120,7 @@ export const legislationBriefs: readonly BillBrief[] = [
     affected: "Veterans and staff using the clinic, and agencies that update its signs, maps and records.",
     fiscal: { basis: "no-verified-estimate", text: "The bill does not appropriate money. Signs and documents may need updating; no cost total was verified." },
     arguments: { basis: "analysis", for: "The name would recognize Mittemeyer’s service.", against: "Changing signs and records takes resources without changing care. No documented opposition was found in the sources reviewed." },
-    status: federalStatus("hr",255,"It was referred to the House Veterans’ Affairs Subcommittee on Health Feb. 11, 2025. It has not passed the House."),
+    status: federalStatus("hr",255,"The House passed it as amended by voice vote on Dec. 14. The Senate received it and referred it to the Veterans’ Affairs Committee on Dec. 15."),
     sources: [],
   },
   {

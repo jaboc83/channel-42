@@ -1,5 +1,5 @@
 {
-  "checkedOn": "2026-12-14",
+  "checkedOn": "2026-12-17",
   "weeks": [
     {
       "monday": "2026-12-14",
@@ -11,7 +11,7 @@
         },
         {
           "bill": "H.R. 3307",
-          "title": "Eastern Mediterranean Gateway Act",
+          "title": "Eastern Mediterranean Gateway Act, as amended",
           "href": "https://www.congress.gov/bill/119th-congress/house-bill/3307"
         },
         {
@@ -165,9 +165,19 @@
           "href": "https://www.congress.gov/bill/119th-congress/house-bill/2385"
         },
         {
-          "bill": "S. 4668",
-          "title": "Protect College Sports Act of 2026",
-          "href": "https://www.congress.gov/bill/119th-congress/senate-bill/4668"
+          "bill": "H.R. 11346",
+          "title": "D.C. Violent Crime Accountability Act",
+          "href": "https://www.congress.gov/bill/119th-congress/house-bill/11346"
+        },
+        {
+          "bill": "H.R. 7273",
+          "title": "NASA Reauthorization Act of 2026, as amended",
+          "href": "https://www.congress.gov/bill/119th-congress/house-bill/7273"
+        },
+        {
+          "bill": "H.R. 11424",
+          "title": "Water Resources Development Act of 2026, as amended",
+          "href": "https://www.congress.gov/bill/119th-congress/house-bill/11424"
         },
         {
           "bill": "H.R. 11244",
@@ -175,9 +185,44 @@
           "href": "https://www.congress.gov/bill/119th-congress/house-bill/11244"
         },
         {
+          "bill": "S. 1353",
+          "title": "Extension of authority for modifications to the Second Division Memorial",
+          "href": "https://www.congress.gov/bill/119th-congress/senate-bill/1353"
+        },
+        {
+          "bill": "S. 5985",
+          "title": "Export Import Bank Reauthorization of 2027",
+          "href": "https://www.congress.gov/bill/119th-congress/senate-bill/5985"
+        },
+        {
+          "bill": "S. 6019",
+          "title": "James T. Woods Community Safety Act",
+          "href": "https://www.congress.gov/bill/119th-congress/senate-bill/6019"
+        },
+        {
+          "bill": "S. 4668",
+          "title": "Protect College Sports Act of 2026",
+          "href": "https://www.congress.gov/bill/119th-congress/senate-bill/4668"
+        },
+        {
           "bill": "H.R. 11245",
           "title": "Foreign Intelligence Accountability Act",
           "href": "https://www.congress.gov/bill/119th-congress/house-bill/11245"
+        },
+        {
+          "bill": "H. Res. 1698",
+          "title": "Providing for consideration of the bill (S. 4668) to protect the name, image, and likeness rights of, and provide protections for, student athletes and to promote fair competition among intercollegiate athletics, and for other purposes.",
+          "href": "https://www.congress.gov/bill/119th-congress/house-resolution/1698"
+        },
+        {
+          "bill": "H. Res. 1699",
+          "title": "Providing for consideration of the bill (H.R. 11244) to authorize appropriations for fiscal year 2027 for military activities of the Department of Defense, for military construction, and for defense activities of the Department of Energy, to prescribe military personnel strengths for such fiscal year, and for other purposes, and providing for disposition of the Senate amendment to the bill (H.R. 2306) to reauthorize the Adams Memorial Commission, and for other purposes.",
+          "href": "https://www.congress.gov/bill/119th-congress/house-resolution/1699"
+        },
+        {
+          "bill": "H. Res. 1700",
+          "title": "Providing for consideration of the bill (H.R. 11245) to reauthorize title VII of the Foreign Intelligence Surveillance Act of 1978, and for other purposes; and for other purposes.",
+          "href": "https://www.congress.gov/bill/119th-congress/house-resolution/1700"
         }
       ]
     }
