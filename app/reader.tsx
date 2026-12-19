@@ -13,7 +13,6 @@ import ShopsView from "./shops-view";
 import { collectShops, shopsFragment } from "../lib/shops";
 import SourceDirectoryDialog from "./source-directory-dialog";
 import SocialFeed from "./social-feed";
-import SocialLinks from "./social-links";
 import { pagesMode, publicAsset } from "../lib/pages-mode";
 import Representatives, { representativesFragment } from "./representatives";
 import GovernmentView from "./government-view";
@@ -26,7 +25,7 @@ type View = "local" | "food" | "shops" | "events" | "explore" | "state" | "socia
 const views: { id: View; label: string }[] = [
   { id: "local", label: "Local" }, { id: "food", label: "Food" }, { id: "shops", label: "Shops" }, { id: "events", label: "Events" }, { id: "explore", label: "Explore" },
   { id: "state", label: "Minnesota" }, { id: "representatives", label: "Representatives" }, { id: "government", label: "Government" },
-  { id: "social", label: "Bluesky" },
+  ...(!pagesMode ? [{ id: "social", label: "Bluesky" } as const] : []),
 ];
 const descriptions = {
   local: { title: "Lakeville & nearby", copy: "Lakeville and south-metro news, with filters for civic news, outdoors, and arts and culture." },
@@ -337,7 +336,7 @@ export default function Reader() {
       {brief && view === "shops" && <ShopsView entries={pagesMode ? collectShops(brief.shops, [], now) : brief.shops} />}
       {brief && view === "events" && <Calendar events={pagesMode ? brief.events.filter(event => event.day >= today) : brief.events} today={today} />}
       {view === "explore" && <ExploreView />}
-      {view === "social" && (pagesMode ? <SocialLinks /> : <SocialFeed />)}
+      {!pagesMode && view === "social" && <SocialFeed />}
       {view === "representatives" && <Representatives />}
       {view === "government" && <GovernmentView />}
     </main>
