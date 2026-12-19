@@ -1,5 +1,7 @@
 "use client";
 
+import { publicAsset } from "../lib/pages-mode";
+
 import { useId, useRef, useState } from "react";
 import { representativePortraits } from "../lib/representative-portraits";
 import "./representative-portrait.css";
@@ -24,7 +26,7 @@ export default function Portrait({ name }: { name: string }) {
         setImage(photo.largeImage ?? photo.image);
         panel.current.showModal();
       }}>
-      <img className="representative-portrait" src={photo.image} alt="" width={48} height={48} loading="lazy" decoding="async" />
+      <img className="representative-portrait" src={publicAsset(photo.image)} alt="" width={48} height={48} loading="lazy" decoding="async" />
     </button>
     <dialog className="portrait-dialog" id={id} ref={panel} aria-labelledby={`${id}-title`}
       onClick={event => { if (event.target === event.currentTarget) panel.current?.close(); }}
@@ -34,7 +36,7 @@ export default function Portrait({ name }: { name: string }) {
         <button type="button" className="icon-button portrait-close" onClick={() => panel.current?.close()}>Close</button>
       </div>
       {image && <figure className="portrait-dialog-figure">
-        <img className="portrait-dialog-image" src={image} alt={`Portrait of ${name}`} decoding="async"
+        <img className="portrait-dialog-image" src={publicAsset(image)} alt={`Portrait of ${name}`} decoding="async"
           onError={() => { if (image !== photo.image) setImage(photo.image); }} />
         <figcaption><a href={photo.source} target="_blank" rel="noreferrer">{photo.credit}</a></figcaption>
       </figure>}

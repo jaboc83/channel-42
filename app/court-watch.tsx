@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { courtCalendar, courtDay, courtDocket, courtOpinions, courtOrders, courtTranscripts, docketLink, type CourtList, type CourtWatch } from "../lib/court-watch";
 import { courtCalendarChecked, courtTopics, januaryCalendar, scheduledCases } from "../lib/court-watch-topics";
+import { pagesMode } from "../lib/pages-mode";
 import snapshot from "../lib/court-watch-snapshot.json";
 import { courtWatchId, governmentTarget } from "../lib/government-navigation";
 
@@ -58,7 +59,7 @@ export default function SupremeCourtWatch() {
     return () => window.removeEventListener("hashchange", fromHash);
   }, []);
   useEffect(() => {
-    if (!open || data || failed) return;
+    if (pagesMode || !open || data || failed) return;
     const controller = new AbortController();
     fetch("/api/court-watch", { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" })
       .then(response => {
@@ -70,7 +71,7 @@ export default function SupremeCourtWatch() {
     return () => controller.abort();
   }, [open, failed, data]);
 
-  const upcoming = today ? scheduledCases.filter(item => item.day >= today) : [];
+  const upcoming = !pagesMode && today ? scheduledCases.filter(item => item.day >= today) : [];
   const unavailable: CourtList = { state: "unavailable", entries: [] };
   return <section id={courtWatchId} className="representatives-group vote-agendas" aria-labelledby="court-watch-title">
     <details className="representatives-disclosure" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
@@ -93,8 +94,13 @@ export default function SupremeCourtWatch() {
           </>}
           <External href={courtCalendar}>Current official argument calendar</External>
         </section>
+        {pagesMode ? <>
+          <section className="vote-chamber"><h4>Recently argued</h4><External href={courtTranscripts}>Official transcripts</External></section>
+          <section className="vote-chamber"><h4>Recent opinions</h4><External href={courtOpinions}>Official opinions</External></section>
+        </> : <>
         <CourtRecent title="Recently argued" list={data?.arguments ?? (failed ? unavailable : undefined)} kind="arguments" />
         <CourtRecent title="Recent opinions" list={data?.opinions ?? (failed ? unavailable : undefined)} kind="opinions" />
+        </>}
       </div>
     </details>
   </section>;

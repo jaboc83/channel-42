@@ -2,17 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarPlus, Check, ChevronLeft, ChevronRight, Menu, RotateCw, X } from "lucide-react";
-import { centralDay, centralZone, headlineLookbackDays, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
+import { combineHeadlines, centralDay, centralZone, headlineLookbackDays, type Brief, type CalendarEvent, type Headline } from "../lib/feed-model";
 import { metroEventLabel } from "../lib/sources";
 import { eventEndLabel, eventGoogleCalendarUrl } from "../lib/event-calendar-link";
 import { defaultLocalTopics, localTopicFor, localTopicLabels, localTopicOrder, matchesLocalTopics, readLocalTopicPrefs, type LocalTopic, type LocalTopicFilter, type LocalTopics } from "../lib/local-topics";
 import { eventWindowEnd, isInsideEventRange, matchesEventType } from "../lib/featured-calendar";
-import { foodFragment } from "../lib/food";
+import { collectFood, foodFragment } from "../lib/food";
 import FoodView from "./food-view";
 import ShopsView from "./shops-view";
-import { shopsFragment } from "../lib/shops";
+import { collectShops, shopsFragment } from "../lib/shops";
 import SourceDirectoryDialog from "./source-directory-dialog";
 import SocialFeed from "./social-feed";
+import SocialLinks from "./social-links";
+import { pagesMode, publicAsset } from "../lib/pages-mode";
 import Representatives, { representativesFragment } from "./representatives";
 import GovernmentView from "./government-view";
 import ExploreView from "./explore-view";
@@ -32,6 +34,7 @@ const descriptions = {
 };
 const headlineDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: centralZone });
 const checkedFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: centralZone });
+const snapshotFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: centralZone });
 const monthFormat = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const longDate = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 const eventsFragment = "#events";
@@ -184,7 +187,7 @@ export default function Reader() {
     setLoading(true);
     setFailed(false);
     try {
-      const response = await fetch("/api/brief", { credentials: "omit", referrerPolicy: "no-referrer",
+      const response = await fetch(pagesMode ? "./data/brief.json" : "/api/brief", { credentials: "omit", referrerPolicy: "no-referrer",
         signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000),
       });
       if (!response.ok) throw Error("Unable to load");
@@ -252,7 +255,10 @@ export default function Reader() {
     setLimit(20);
     try { localStorage.setItem(localTopicKey, JSON.stringify(next)); } catch { /* Storage is optional. */ }
   };
-  const candidates = brief?.headlines.filter(item => {
+  const now = new Date();
+  const today = centralDay(pagesMode || !brief ? now : new Date(brief.checkedAt));
+  const headlines = brief && (pagesMode ? combineHeadlines(brief.headlines, now) : brief.headlines);
+  const candidates = headlines?.filter(item => {
     if (view === "state") return item.topics.includes("state");
     if (view !== "local") return false;
     return matchesLocalTopics(item.topics, localTopics);
@@ -262,7 +268,6 @@ export default function Reader() {
   const matching = candidates.filter(item => chosenSource === "all" || item.source === chosenSource);
   const hidden = matching.filter(item => read.has(item.id)).length;
   const visible = matching.filter(item => showRead || !read.has(item.id));
-  const today = centralDay(brief ? new Date(brief.checkedAt) : new Date());
   const unavailable = brief?.sources.filter(item => item.state !== "live").length ?? 0;
   const headlineView = view === "local" || view === "state" ? descriptions[view] : undefined;
   return <>
@@ -286,10 +291,10 @@ export default function Reader() {
         <div className="identity">
           <p className="eyebrow">Your local signal</p>
           <h1 id="channel-title" className="masthead-title" tabIndex={-1}><span>Channel</span>{" "}
-            <img src="/channel-42-wordmark.svg" width={48} height={48} alt="42" />
+            <img src={publicAsset("/channel-42-wordmark.svg")} width={48} height={48} alt="42" />
           </h1>
         </div>
-        <div className="masthead-actions">{view !== "social" && view !== "representatives" && view !== "government" && view !== "explore" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label="Refresh feeds"><RotateCw size={17} className={loading ? "spinning" : ""} /><span>Refresh</span></button>}</div>
+        <div className="masthead-actions">{view !== "social" && view !== "representatives" && view !== "government" && view !== "explore" && <button type="button" className="icon-button refresh" disabled={loading} onClick={() => void loadBrief()} aria-label={pagesMode ? "Reload snapshot" : "Refresh feeds"}><RotateCw size={17} className={loading ? "spinning" : ""} /><span>{pagesMode ? "Reload" : "Refresh"}</span></button>}</div>
       </div>
       <nav className="wrap navigation" id="channel-sections" aria-label="Sections" data-expanded={menuOpen}>
         <div className="navigation-items">
@@ -301,8 +306,10 @@ export default function Reader() {
     </header>
     <main className="wrap" id="content">
       {view !== "social" && view !== "representatives" && view !== "government" && view !== "explore" && <div className="status-bar" role="status">
-        {loading ? "Checking feeds…" : failed ? "Couldn’t refresh the feeds. Use Refresh to try again." : brief ? `Checked at ${checkedFormat.format(new Date(brief.checkedAt))} Central` : ""}
-        {!loading && unavailable > 0 && <span>{unavailable} {unavailable === 1 ? "source needs" : "sources need"} a retry</span>}
+        {pagesMode
+          ? loading ? "Loading the published snapshot…" : failed ? "Couldn’t load the snapshot. Use Reload to try again." : brief ? `Snapshot updated ${snapshotFormat.format(new Date(brief.checkedAt))} Central` : ""
+          : loading ? "Checking feeds…" : failed ? "Couldn’t refresh the feeds. Use Refresh to try again." : brief ? `Checked at ${checkedFormat.format(new Date(brief.checkedAt))} Central` : ""}
+        {!loading && unavailable > 0 && <span>{unavailable} {pagesMode ? (unavailable === 1 ? "source unavailable at build" : "sources unavailable at build") : (unavailable === 1 ? "source needs a retry" : "sources need a retry")}</span>}
       </div>}
       {headlineView && <>
         <div className="section-title"><div><p className="eyebrow">{view === "state" ? "Statewide news" : "The local brief"}</p><h2>{headlineView.title}</h2><p>{headlineView.copy}</p></div>
@@ -326,11 +333,11 @@ export default function Reader() {
       </>}
       {!brief && (view === "food" || view === "shops" || view === "events") &&
         <p className="empty">{loading ? "Loading this section…" : "No feed data loaded yet."}</p>}
-      {brief && view === "food" && <FoodView entries={brief.food} />}
-      {brief && view === "shops" && <ShopsView entries={brief.shops} />}
-      {brief && view === "events" && <Calendar events={brief.events} today={today} />}
+      {brief && view === "food" && <FoodView entries={pagesMode ? collectFood(brief.food, [], now) : brief.food} />}
+      {brief && view === "shops" && <ShopsView entries={pagesMode ? collectShops(brief.shops, [], now) : brief.shops} />}
+      {brief && view === "events" && <Calendar events={pagesMode ? brief.events.filter(event => event.day >= today) : brief.events} today={today} />}
       {view === "explore" && <ExploreView />}
-      {view === "social" && <SocialFeed />}
+      {view === "social" && (pagesMode ? <SocialLinks /> : <SocialFeed />)}
       {view === "representatives" && <Representatives />}
       {view === "government" && <GovernmentView />}
     </main>

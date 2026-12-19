@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { pagesMode } from "../lib/pages-mode";
 import BillBriefs from "./bill-briefs";
 import { governmentTarget, upcomingVotesId } from "../lib/government-navigation";
 import { houseFloorCalendar, houseFloorWeekLink, voteAgendas, type HouseSchedule } from "../lib/upcoming-votes";
@@ -25,7 +26,7 @@ export default function UpcomingVotes({ defaultOpen = false }: { defaultOpen?: b
     return () => window.removeEventListener("hashchange", deepLink);
   }, []);
   useEffect(() => {
-    if (!opened || schedule) return;
+    if (pagesMode || !opened || schedule) return;
     const controller = new AbortController();
     fetch("/api/house-floor", { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" })
       .then(response => {
@@ -51,7 +52,7 @@ export default function UpcomingVotes({ defaultOpen = false }: { defaultOpen?: b
             <li><Official href="https://www.majorityleader.gov/schedule/weekly-schedule.htm">Expected vote times</Official></li>
             <li><Official href="https://clerk.house.gov/FloorSummary">Live floor proceedings</Official></li>
           </ul>
-          {!schedule && <p role="status">Checking the House floor calendar…</p>}
+          {!pagesMode && !schedule && <p role="status">Checking the House floor calendar…</p>}
           {schedule && !schedule.weeks.length && <p>{schedule.partial
             ? "Couldn’t load the House bill list. Try the official calendar above."
             : "The House hasn’t published a bill list for these weeks."}</p>}
