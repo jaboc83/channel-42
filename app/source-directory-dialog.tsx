@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type MouseEvent, type ReactNode } from "react";
+import { pagesMode } from "../lib/pages-mode";
 import { featuredArtist, minnesotaTags } from "../lib/bluesky";
 import { northfieldFoodSource } from "../lib/food";
 import { shopsEditorialSources } from "../lib/shops";
@@ -10,7 +11,7 @@ import { exploreChecked, exploreSources } from "../lib/explore";
 import "./source-directory-dialog.css";
 
 const feedStatus: Record<FeedStatus["state"], string> = {
-  live: "Connected",
+  live: pagesMode ? "Included at last build" : "Connected",
   cached: "Showing cached data",
   unavailable: "Temporarily unavailable",
 };
