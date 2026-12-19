@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  root: fileURLToPath(new URL("./pages", import.meta.url)),
+  root: fileURLToPath(new URL("./static-site", import.meta.url)),
   publicDir: fileURLToPath(new URL("./public", import.meta.url)),
   base: "./",
   plugins: [react()],
