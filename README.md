@@ -1,6 +1,9 @@
-# Moening News
+# Channel 42
 
-A standalone, local-first reader for Dakota County and the south Twin Cities metro. This is a separate project from Wolves and Friends; its architecture borrows that site's approach: Vinext/TypeScript, a Cloudflare Workers build for ChatGPT Sites, server-side source requests, device-only read history, and an explicitly published release.
+A standalone, local-first reader for Dakota County and the south Twin Cities metro. Channel 42 is separate from Wolves & Friends. Its primary deployment is a static React/TypeScript GitHub Pages build with build-time source requests and device-only read history. The Vinext/Cloudflare Worker build remains available for local development and explicit legacy Sites recovery.
+
+- GitHub Pages: https://jaboc83.github.io/channel-42/
+- Intended custom domain: https://news.moening.org/ (verify GitHub Pages domain configuration, DNS and HTTPS before declaring the migration complete).
 
 ## Develop
 
@@ -14,13 +17,13 @@ Use Node 22.13 or newer. Run `npm ci`, `npm run typecheck`, `npm test`, and `npm
 
 ## Publish
 
-Work from a separate Git repository and review changes in pull requests. Git pushes and PR merges do not publish the live Site. On explicit release, pin `main`, run dependency installation, TypeScript, tests, and production build, and use the Sites workflow to save and publish the resulting source revision and Worker bundle. The public GitHub manifest intentionally omits the hosted project ID. Restore this app's existing Sites project ID in the release checkout before packaging; never copy a different project's identity, credentials, or checkpoints.
+Work in [the shared GitHub repository](https://github.com/jaboc83/channel-42), open pull requests against `main`, and review the Validate checks before merging. Every push or pull request merge to `main` automatically builds and publishes GitHub Pages, including documentation-only changes. No manual Sites deployment is required. See [DEPLOYMENT.md](DEPLOYMENT.md) for build requirements, deployment verification, manual refresh and recovery.
 
-Target: `https://news.moening.org`. Configure the custom hostname through Sites and install its supplied DNS records at the domain's DNS provider. Confirm DNS and HTTPS before declaring the domain live.
+The previous Sites deployment is a separate legacy host and is not updated by GitHub Actions. Only publish to Sites or change DNS/domain settings on explicit owner request.
 
 ## Privacy
 
-No accounts, analytics, visitor identifiers, advertising, trackers, third-party embeds, or remotely stored read history. Browser requests omit credentials and referrers. The feeds are fetched with fixed server-controlled URLs and headers; no visitor headers or preferences are forwarded. External links suppress the referrer. Public publishers and hosting infrastructure still process their own requests.
+No accounts, analytics, visitor identifiers, advertising, trackers, third-party embeds, or remotely stored read history. Browser requests omit credentials and referrers. The Pages build collects public feeds at build time using fixed source URLs and headers; the legacy Worker fetches feeds server-side. No visitor headers or preferences are forwarded. External links suppress the referrer. Public publishers and hosting infrastructure still process their own requests.
 
 ## Static GitHub Pages release (no runtime backend)
 
@@ -28,6 +31,6 @@ The Pages build uses the same reader and device-local preferences. GitHub Action
 
 Run `npm run build:pages` and then `npm run snapshot:pages` on Node 24. Serve `dist/pages` with any static file server. This mode needs no secrets or request-time services. Relative asset URLs work on both a GitHub project subpath and a custom domain.
 
-In the repository's **Settings → Pages**, set **Source** to **GitHub Actions** once. In **Actions → Channel 42 Pages**, run the workflow on `main` for the initial publish or a manual refresh. It also runs when main changes and once a day (11:23 UTC, best effort). GitHub can disable scheduled workflows in public repositories after 60 days without repository activity; use Actions to re-enable the workflow if needed. The `github-pages` environment can retain the default branch restriction.
+GitHub Pages is enabled and has successfully published from `main` via GitHub Actions. In [Actions → Channel 42 Pages](https://github.com/jaboc83/channel-42/actions/workflows/pages.yml), choose **Run workflow** on `main` for an on-demand refresh. It also runs on every push to `main` and once a day (11:23 UTC: 5:23 AM CST / 6:23 AM CDT, best effort). GitHub can disable scheduled workflows in public repositories after 60 days without repository activity; use Actions to re-enable the workflow if needed. The `github-pages` environment can retain the default branch restriction.
 
-Test the GitHub Pages URL first: news snapshot date, Events filters/calendar link, Explore/Representatives assets, and official links on Government. Keep the existing Sites deployment and DNS in place until that preview is working. Then configure the custom domain and HTTPS using the [GitHub Pages instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). Do not set a Pages custom domain or change DNS for a preview alone. The existing Worker build remains available for rollback during migration.
+Verify the deployed Pages URL: news snapshot date, Events filters/calendar link, Explore/Representatives assets, and official links on Government. Once GitHub confirms the intended custom domain and HTTPS is available, verify the same checks there. Domain and DNS changes are managed by the owner; see the [GitHub Pages custom-domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). The existing Worker build remains available for explicit legacy-host recovery.
